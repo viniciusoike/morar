@@ -1,16 +1,18 @@
 Package: morar
 Title: Housing Affordability Analysis for Brazil
-Version: 0.2.0
+Version: 0.3.0
 Authors@R:
     person("Vinicius", "Oike", , "viniciusoike@gmail.com", role = c("aut", "cre"))
 Description: Fixed-rate mortgage and housing affordability calculations for
-    Brazil. Implements SAC, Price and mixed amortization, effective and
-    nominal rates, insurance (MIP and DFI), administrative fees, income and
-    down-payment limits on property price, full amortization schedules, and
-    affordability indices (HAI and price-to-income ratio). Core functions
-    are vectorized so they apply to income or price distributions.
+    Brazil. Implements constant amortization (SAC, 'Sistema de Amortização
+    Constante'), constant payment (Price) and mixed amortization, effective
+    and nominal rates, death and disability insurance (MIP) and property
+    damage insurance (DFI), administrative fees, income and down-payment
+    limits on property price, full amortization schedules, and affordability
+    indices (Housing Affordability Index and price-to-income ratio). Core
+    functions are vectorized so they apply to income or price distributions.
 License: MIT + file LICENSE
-URL: https://github.com/viniciusoike/morar
+URL: https://viniciusoike.github.io/morar/, https://github.com/viniciusoike/morar
 BugReports: https://github.com/viniciusoike/morar/issues
 Depends:
     R (>= 4.1.0)
@@ -21,7 +23,9 @@ Imports:
     vctrs
 Suggests:
     testthat (>= 3.0.0)
+Config/Needs/website: pkgdown
 Config/testthat/edition: 3
 Encoding: UTF-8
+Language: en-US
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

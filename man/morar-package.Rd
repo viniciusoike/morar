@@ -8,11 +8,12 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Fixed-rate mortgage and housing affordability calculations for Brazil. Implements SAC, Price and mixed amortization, effective and nominal rates, insurance (MIP and DFI), administrative fees, income and down-payment limits on property price, full amortization schedules, and affordability indices (HAI and price-to-income ratio). Core functions are vectorized so they apply to income or price distributions.
+Fixed-rate mortgage and housing affordability calculations for Brazil. Implements constant amortization (SAC, 'Sistema de Amortização Constante'), constant payment (Price) and mixed amortization, effective and nominal rates, death and disability insurance (MIP) and property damage insurance (DFI), administrative fees, income and down-payment limits on property price, full amortization schedules, and affordability indices (Housing Affordability Index and price-to-income ratio). Core functions are vectorized so they apply to income or price distributions.
 }
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://viniciusoike.github.io/morar/}
   \item \url{https://github.com/viniciusoike/morar}
   \item Report bugs at \url{https://github.com/viniciusoike/morar/issues}
 }

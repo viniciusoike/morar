@@ -1,4 +1,4 @@
-# morar (development version)
+# morar 0.3.0
 
 * Added an optional down-payment cash limit to `max_price()` and `max_loan()`.
 * Clarified that affordability estimates use a fixed-rate, first-payment
