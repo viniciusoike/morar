@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Fixed-rate mortgage and housing affordability calculations for Brazil. Implements constant amortization (SAC, 'Sistema de Amortização Constante'), constant payment (Price) and mixed amortization, effective and nominal rates, death and disability insurance (MIP) and property damage insurance (DFI), administrative fees, income and down-payment limits on property price, full amortization schedules, and affordability indices (Housing Affordability Index and price-to-income ratio). Core functions are vectorized so they apply to income or price distributions.
+Fixed-rate mortgage and housing affordability calculations for Brazil. Implements constant amortization (SAC, 'Sistema de Amortização Constante'), constant payment (Price) and mixed amortization, effective and nominal rates, death and permanent disability insurance (MIP, 'Morte e Invalidez Permanente') and property damage insurance (DFI, 'Danos Físicos ao Imóvel'), administrative fees, income and down-payment limits on property price, full amortization schedules, and affordability indices (Housing Affordability Index and price-to-income ratio). Core functions are vectorized so they apply to income or price distributions.
 }
 \seealso{
 Useful links:
@@ -20,7 +20,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Vinicius Oike \email{viniciusoike@gmail.com}
+\strong{Maintainer}: Vinicius Oike \email{viniciusoike@gmail.com} [copyright holder]
 
 }
 \keyword{internal}
