@@ -1,0 +1,151 @@
+// EKIO brand refinements on top of the bslib variables in _pkgdown.yml.
+// Hex values are EKIO brand tokens from ekioplot's inst/ekio-palettes.yaml.
+//
+// Rules that must differ between light and dark mode read from the custom
+// properties below rather than hardcoding a hex, so each is written once.
+
+:root {
+  --ekio-navy: #152A44; // blue.800
+  --ekio-accent: #1E3A5F; // blue.700
+  --ekio-rule: #CED0D4; // gray.200
+  --ekio-muted: #6A6E74; // gray.500
+  --ekio-orange: #CF7126; // orange.400
+  --ekio-surface: #FBFBF6; // basic.offwhite (unohana-iro)
+}
+
+[data-bs-theme="dark"] {
+  --ekio-accent: #5194C8; // blue.400
+  --ekio-rule: #28292C; // gray.800
+  --ekio-muted: #ABAEB3; // gray.300
+
+  // Brand-side dark mode: links, code and borders lift off the navy page
+  --bs-link-color: #82B5DA; // blue.300
+  --bs-link-hover-color: #B0D6F0; // blue.200
+  --bs-primary: #5194C8; // blue.400
+  --bs-primary-rgb: 81, 148, 200;
+  --bs-code-color: #7BBBBD; // teal.300
+  --bs-border-color: #28292C; // gray.800
+  --bs-secondary-color: #ABAEB3; // gray.300
+}
+
+/* navbar ------------------------------------------------------------------ */
+
+// The bar is navy in both modes, so its foreground is set here rather than
+// left to Bootstrap's color mode.
+.navbar {
+  --bs-navbar-color: rgba(255, 255, 255, 0.82);
+  --bs-navbar-hover-color: #FFFFFF;
+  --bs-navbar-active-color: #FFFFFF;
+  --bs-navbar-brand-color: #FFFFFF;
+  --bs-navbar-brand-hover-color: #FFFFFF;
+  --bs-navbar-disabled-color: rgba(255, 255, 255, 0.4);
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.15);
+  --bs-emphasis-color: #FFFFFF;
+  --bs-emphasis-color-rgb: 255, 255, 255;
+  // .text-muted, used by the version number, reads from this
+  --bs-secondary-color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.82);
+  // Taller bar so the EKIO badge doesn't crowd the line
+  padding-top: 1.1rem;
+  padding-bottom: 1.1rem;
+}
+
+.navbar-brand {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.navbar .navbar-toggler-icon {
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.82%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.navbar .nav-item .nav-link:hover,
+.navbar .nav-item.active .nav-link {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+// Search box and lightswitch have to be legible on navy in light mode too
+.navbar .form-control,
+.navbar input[type="search"] {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  &:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: none;
+    color: #FFFFFF;
+  }
+}
+
+/* type -------------------------------------------------------------------- */
+
+h1,
+h2,
+h3,
+.page-header h1 {
+  letter-spacing: -0.01em;
+}
+
+// Rule under section headings, echoing the axis line in ekioplot::theme_ekio()
+h2 {
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--ekio-rule);
+}
+
+.page-header {
+  border-bottom: 2px solid var(--ekio-accent);
+}
+
+/* content ----------------------------------------------------------------- */
+
+// The highlight style ships its own near-gray; use the brand token instead.
+// Dark mode is left to pkgdown, which tints code blocks off the body color.
+pre {
+  background-color: #F2F3F5; // gray.100
+}
+
+blockquote {
+  padding-left: 1rem;
+  border-left: 3px solid var(--ekio-orange);
+  color: var(--ekio-muted);
+}
+
+table {
+  --bs-table-border-color: var(--ekio-rule);
+}
+
+table thead th {
+  border-bottom: 2px solid var(--ekio-accent);
+}
+
+.contents img {
+  border-radius: 2px;
+}
+
+// Figures are rendered on a light background, so in dark mode they get an
+// offwhite card and are softened until hovered - the same trick pkgdown
+// applies to plots inside <pre>. Logos and remote badges are left alone.
+[data-bs-theme="dark"] main img:not(.logo):not([src^="http"]) {
+  background-color: var(--ekio-surface);
+  padding: 0.5rem;
+  border-radius: 3px;
+  opacity: 0.85;
+  transition: opacity 250ms ease-in-out;
+
+  &:hover,
+  &:focus {
+    opacity: 1;
+  }
+}
+
+/* reference index --------------------------------------------------------- */
+
+.template-reference-index .section h2 {
+  color: var(--ekio-accent);
+}
