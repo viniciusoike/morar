@@ -45,15 +45,20 @@ max_price(c(5000, 10000, 20000), i = 0.11)
 ```
 
 Pass `cash` to cap the price at what the available down payment
-supports. The lower of the income and cash limits binds.
-`loan_summary()` reports the required down payment for a property. The
-chosen `ltv` stays fixed; extra cash does not reduce the modeled loan.
+supports. The lower of the income and cash limits binds. Compare the
+result with the limit without `cash`: a lower result means the down
+payment binds; an equal result means cash does not tighten the income
+limit. `loan_summary()` reports the required down payment for a
+property. The chosen `ltv` stays fixed; extra cash does not reduce the
+modeled loan.
 
 ``` r
 max_price(10000, i = 0.11, ltv = 0.8)
 #> [1] 325736.5
 max_price(10000, i = 0.11, ltv = 0.8, cash = 50000)
 #> [1] 250000
+max_price(5000, i = 0.11, ltv = 0.8, cash = 50000)
+#> [1] 162868.3
 loan_summary(250000, i = 0.11, ltv = 0.8)$down_payment
 #> [1] 50000
 ```

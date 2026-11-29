@@ -1,0 +1,59 @@
+url: https://viniciusoike.github.io/morar/
+
+# Theme copied from ekioplot's _pkgdown.yml. Colors are EKIO brand tokens
+# from ekioplot's inst/ekio-palettes.yaml; mirror changes made there.
+template:
+  bootstrap: 5
+  light-switch: true
+  theme: arrow-light
+  theme-dark: arrow-dark
+  bslib:
+    bg: "#fbfbf6"           # basic.offwhite
+    fg: "#191A1C"           # gray.900
+    primary: "#1E3A5F"      # blue.700
+    secondary: "#373A3D"    # gray.700
+    border-color: "#CED0D4" # gray.200
+    code-bg: "#F2F3F5"      # gray.100
+    code-color: "#00605E"   # teal.600
+    # Navy bar in both modes; its foreground colors live in pkgdown/extra.scss
+    navbar-bg: "#152A44"       # blue.800
+    body-bg-dark: "#0D1B2A"    # blue.900
+    body-color-dark: "#CED0D4" # gray.200
+    base_font: {google: "Lato"}
+    heading_font: {google: "Lora"}
+    code_font: {google: "Fira Code"}
+    headings-font-weight: 600
+    navbar-brand-font-family: "Lora"
+
+navbar:
+  structure:
+    left: [intro, reference, news]
+    right: [search, github, lightswitch]
+
+footer:
+  structure:
+    left: [developed_by]
+    right: [built_with]
+
+reference:
+  - title: Affordability
+    desc: Income and price limits for a mortgage
+    contents:
+      - min_income
+      - max_price
+      - max_loan
+      - first_payment
+      - loan_summary
+      - default_ltv
+
+  - title: Amortization
+    contents:
+      - amortization_table
+      - payment_factor
+      - annual_to_monthly
+
+  - title: Indices
+    contents:
+      - calc_hai
+      - calc_pir
+      - pir_category

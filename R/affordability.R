@@ -1,8 +1,7 @@
 #' Shared loan arguments
 #'
-#' @param i Annual interest rate in decimal form (e.g. `0.10`). Use the
-#'   all-in rate: for SFH loans indexed to TR, add the expected TR to the
-#'   contract spread.
+#' @param i Annual interest rate in decimal form (e.g. `0.10`). These
+#'   fixed-rate calculations do not adjust the balance for TR or IPCA.
 #' @param ltv Loan-to-value ratio, in (0, 1]. `NULL` (default) uses
 #'   [default_ltv()] for the chosen `method`.
 #' @param n Loan term in months. Default `360` (30 years).

@@ -19,9 +19,8 @@ amortization_table(
 \arguments{
 \item{price}{Property price (scalar).}
 
-\item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). Use the
-all-in rate: for SFH loans indexed to TR, add the expected TR to the
-contract spread.}
+\item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
+fixed-rate calculations do not adjust the balance for TR or IPCA.}
 
 \item{ltv}{Loan-to-value ratio, in (0, 1]. \code{NULL} (default) uses
 \code{\link[=default_ltv]{default_ltv()}} for the chosen \code{method}.}
