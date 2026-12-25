@@ -18,6 +18,8 @@ effective and nominal rates, insurance (MIP and DFI) and administrative
 fees. Every core function is vectorized, so it works on income or price
 distributions inside `dplyr::mutate()`.
 
+For a complete example, see `vignette("morar")`.
+
 ## Installation
 
 ``` r

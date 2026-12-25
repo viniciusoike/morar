@@ -1,0 +1,364 @@
+---
+title: "How much home can a household afford?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{How much home can a household afford?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+
+has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE)
+
+# Format numbers for the text
+num <- function(x, digits = 0) {
+  return(format(round(x, digits), big.mark = ",", nsmall = digits))
+}
+```
+
+A household earns R$ 12,000 a month and has saved R$ 110,000. It wants to buy
+an apartment that costs R$ 500,000, and a bank offers a 30-year mortgage at 11%
+a year. Can it afford the apartment?
+
+```{r}
+#| label: scenario
+library(morar)
+
+price <- 500000
+income <- 12000
+savings <- 110000
+rate <- 0.11
+```
+
+```{r}
+#| label: results
+#| include: false
+needed <- min_income(price, i = rate)
+rate_m <- annual_to_monthly(rate)
+limit_sac <- max_price(income, i = rate, cash = savings)
+limit_price <- max_price(income, i = rate, cash = savings, method = "price")
+loan_sac <- max_loan(income, i = rate)
+```
+
+It cannot on these terms. The apartment requires a monthly income of about
+R$ `r num(needed)`, and this household can afford a price of about
+R$ `r num(limit_sac)`. The sections below derive both numbers and show how they
+change with the type of mortgage and the interest rate.
+
+All prices, incomes, savings, rates and fees in this vignette are illustrative.
+They are not market data or quotes from a lender.
+
+## The income an apartment requires
+
+`min_income()` returns the monthly income needed to finance a property.
+
+```{r}
+#| label: min-income
+min_income(price, i = rate)
+```
+
+This number depends on three default terms.
+
+- The loan-to-value ratio (LTV) is the share of the price that the bank
+  finances. Here it is 80%, so the household borrows R$ 400,000 and pays
+  R$ 100,000 up front.
+- The payment-to-income ratio (`pti`) is the largest share of income that the
+  first payment may take. It is 30%.
+- The term (`n`) is 360 months.
+
+The loan also follows SAC (*Sistema de Amortização Constante*), a common mortgage
+type in Brazil and the default `method`. Under SAC the borrower repays the same
+amount of principal every month and pays interest on the remaining balance. The
+first payment is therefore the largest one, and it determines the income
+requirement.
+
+The calculation is short enough to do by hand. The first payment adds one month
+of principal to one month of interest on the full loan.
+
+```{r}
+#| label: by-hand
+loan <- 0.8 * price
+rate_monthly <- (1 + rate)^(1 / 12) - 1
+
+first <- loan / 360 + loan * rate_monthly
+first
+first / 0.3
+```
+
+The monthly rate compounds to 11% over a year, which makes 11% an *effective*
+annual rate. Brazilian lenders also quote *nominal* rates, which are 12 times the
+monthly rate. Pass `rate_type = "nominal"` for those.
+
+### Insurance and fees
+
+Brazilian mortgage payments also include two insurance premiums and an
+administrative fee. MIP (*Morte e Invalidez Permanente*) covers the borrower's
+death or permanent disability and is charged on the outstanding balance. DFI
+(*Danos Físicos ao Imóvel*) covers damage to the property and is charged on its
+price. These charges vary by lender, and MIP rates also depend on the borrower's
+age, so all three default to zero.
+
+```{r}
+#| label: charges
+min_income(
+  price,
+  i = rate,
+  mip_rate = 0.0003,
+  dfi_rate = 0.00008,
+  admin_fee = 25
+)
+```
+
+```{r}
+#| label: charges-results
+#| include: false
+charges <- 0.0003 * loan + 0.00008 * price + 25
+```
+
+These charges add R$ `r num(charges)` to the first payment and
+R$ `r num(charges / 0.3)` to the required income. The remaining examples leave
+them out.
+
+## SAC and Price compared
+
+The main alternative to SAC is the Price system, the standard annuity loan. Its
+monthly payment stays constant. Early payments are mostly interest, and the share
+of principal grows over time.
+
+The two systems have different default LTVs in morar: `default_ltv()` returns 80%
+for SAC and 70% for Price. These values follow the convention of Caixa, a
+state-owned bank, for loans funded by savings deposits (SBPE), as checked in
+September 2026. To compare the systems themselves, give both the same LTV.
+
+```{r}
+#| label: schedules
+min_income(price, i = rate, ltv = 0.7, method = "sac")
+min_income(price, i = rate, ltv = 0.7, method = "price")
+
+sched_sac <- amortization_table(price, i = rate, ltv = 0.7, method = "sac")
+sched_price <- amortization_table(price, i = rate, ltv = 0.7, method = "price")
+```
+
+```{r}
+#| label: schedules-results
+#| include: false
+first_sac <- sched_sac$payment[1]
+first_price <- sched_price$payment[1]
+crossing <- which(sched_sac$payment < sched_price$payment)[1]
+```
+
+Price requires less income because its first payment is R$ `r num(first_price)`,
+against R$ `r num(first_sac)` under SAC. The SAC payment then falls every month,
+and from month `r crossing` it is below the Price payment.
+
+```{r}
+#| label: payments-plot
+#| eval: !expr has_ggplot2
+#| fig.width: 7
+#| fig.height: 4
+#| out.width: "100%"
+#| fig.alt: >
+#|   Line chart of monthly payments over 360 months for a R$ 350,000 loan at 11%
+#|   a year. The SAC payment falls in a straight line from about R$ 4,000 to
+#|   about R$ 1,000. The Price payment is constant at about R$ 3,200. The lines
+#|   cross at month 100.
+library(ggplot2)
+
+payments <- data.frame(
+  system = rep(c("SAC", "Price"), each = 360),
+  month = c(sched_sac$period, sched_price$period),
+  payment = c(sched_sac$payment, sched_price$payment)
+)
+line_labels <- data.frame(
+  system = c("SAC", "Price"),
+  month = c(240, 240),
+  payment = c(2350, 3450)
+)
+
+ggplot(payments, aes(month, payment, color = system)) +
+  geom_line(linewidth = 1) +
+  geom_text(data = line_labels, aes(label = system), fontface = "bold") +
+  scale_x_continuous(breaks = seq(0, 360, by = 60)) +
+  scale_y_continuous(
+    limits = c(0, 4500),
+    breaks = seq(0, 4000, by = 1000),
+    labels = function(x) format(x, big.mark = ","),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  scale_color_manual(values = c(SAC = "#1E3A5F", Price = "#B85C14")) +
+  labs(
+    title = "SAC payments fall below Price payments from month 100",
+    x = "Month",
+    y = "Monthly payment (R$)"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "none",
+    panel.grid.minor = element_blank(),
+    panel.grid.major.x = element_blank(),
+    plot.title.position = "plot"
+  )
+```
+
+Total interest is higher under Price.
+
+```{r}
+#| label: total-interest
+sum(sched_sac$interest)
+sum(sched_price$interest)
+```
+
+This gap does not mean that Price charges a higher rate. Both loans cost 11% a
+year, and both payment streams are worth R$ 350,000 today when discounted at that
+rate. Price borrowers pay more interest because they repay principal more slowly
+and so owe more for longer.
+
+## The price an income can support
+
+`max_price()` answers the inverse question. Its `cash` argument caps the price at
+what the down payment allows, and the lower of the income and cash limits
+applies.
+
+```{r}
+#| label: max-price
+# Income limit alone
+max_price(income, i = rate)
+
+# Income and cash limits together
+max_price(income, i = rate, cash = savings)
+```
+
+The two results are equal, so income is what limits this household under SAC. Its
+savings would cover a 20% down payment on a property of up to
+R$ `r num(savings / 0.2)`.
+
+Price reverses the situation.
+
+```{r}
+#| label: max-price-price
+max_price(income, i = rate, method = "price")
+max_price(income, i = rate, method = "price", cash = savings)
+```
+
+The lower first payment raises the income limit above R$ 500,000, but a 70% LTV
+requires a 30% down payment. The savings support a price of only
+R$ `r num(limit_price)`, which is less than under SAC.
+
+`max_price()` keeps the LTV fixed, so it does not put leftover savings toward a
+larger down payment. In the SAC example the household spends
+R$ `r num(0.2 * limit_sac)` of its R$ 110,000. To use all of it, add the savings to
+the largest loan that the income supports.
+
+```{r}
+#| label: all-savings
+largest_loan <- max_loan(income, i = rate)
+largest_loan + savings
+
+# Implied LTV
+largest_loan / (largest_loan + savings)
+```
+
+The affordable price rises to about R$ `r num(loan_sac + savings)`, still short of
+R$ 500,000. The implied LTV is below the 80% limit, so the result is consistent
+with the default terms. This shortcut works when `dfi_rate` is zero, because DFI
+depends on the price and not on the loan.
+
+## The effect of the interest rate
+
+The affordability functions are vectorized, so one call covers several rates.
+
+```{r}
+#| label: rates
+rates <- c(0.08, 0.10, 0.12, 0.14)
+
+by_rate <- data.frame(
+  rate = 100 * rates,
+  min_income = min_income(price, i = rates),
+  max_price = max_price(income, i = rates),
+  hai = calc_hai(price, income, i = rates)
+)
+
+knitr::kable(
+  by_rate,
+  digits = c(0, 0, 0, 1),
+  col.names = c(
+    "Rate (% a year)",
+    "Income needed (R$)",
+    "Highest price (R$)",
+    "HAI"
+  ),
+  format.args = list(big.mark = ",")
+)
+```
+
+```{r}
+#| label: rates-results
+#| include: false
+income_change <- 100 * (by_rate$min_income[4] / by_rate$min_income[1] - 1)
+price_change <- 100 * (1 - by_rate$max_price[4] / by_rate$max_price[1])
+```
+
+The second column is the income needed for the R$ 500,000 apartment, and the third
+is the highest price that R$ 12,000 a month can support. When the rate goes from 8%
+to 14%, the required income rises by `r num(income_change)`% and the highest price
+falls by `r num(price_change)`%. The payment rises less than the rate does because
+the principal part of a SAC payment does not depend on interest. Even at 8%, this
+household falls just short of the apartment.
+
+## Affordability indices
+
+The last column of the table is the Housing Affordability Index (HAI), which
+divides household income by the income required and multiplies the result by 100. A
+household with an HAI of 100 qualifies exactly.
+
+```{r}
+#| label: hai
+calc_hai(price, income, i = rate)
+```
+
+At 11%, the household has `r num(calc_hai(price, income, i = rate))`% of the income
+it needs.
+
+The price-to-income ratio (PIR) divides the price by annual income. It ignores
+credit conditions, so it stays the same at every interest rate.
+
+```{r}
+#| label: pir
+pir <- calc_pir(price, income)
+pir
+pir_category(pir)
+```
+
+The apartment costs about `r num(pir, 1)` years of income. The category uses cutoffs
+of 3, 4 and 5 from the Demographia International Housing Affordability report. The
+report applies them to the median price and median income of a whole market, so read
+the label for a single household as a rough reference. Its 2024 edition also
+separates ratios of 9 or more, which `pir_category()` includes in "Severely
+unaffordable".
+
+Both indices accept vectors, so they also work with median prices and incomes by
+city or by year.
+
+## What the model leaves out
+
+morar gives an estimate of affordability under simple assumptions.
+
+- It does not determine bank approval. Banks also consider credit history, other
+  debts, age and proof of income.
+- It compares income with the first payment only and does not follow income over
+  the life of the loan.
+- It uses a fixed interest rate and does not index the outstanding balance. Many
+  Brazilian mortgages adjust the balance by the TR, a reference rate, or by the
+  IPCA, the consumer price index. At the same contract rate, a positive index
+  makes later payments higher than the ones shown here.
+- It counts only the down payment as an upfront cost. Transfer tax, registration
+  and other purchase costs need separate savings.
+- Its default LTVs are a dated convention. Pass `ltv`, `pti` and `n` to match the
+  terms of a specific lender.
+
+See `?min_income` and `?max_price` for all arguments, and `loan_summary()` for a
+table with every component of one or more loans.
