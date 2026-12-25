@@ -44,10 +44,12 @@ limit_price <- max_price(income, i = rate, cash = savings, method = "price")
 loan_sac <- max_loan(income, i = rate)
 ```
 
-It cannot on these terms. The apartment requires a monthly income of about
-R$ `r num(needed)`, and this household can afford a price of about
-R$ `r num(limit_sac)`. The sections below derive both numbers and show how they
-change with the type of mortgage and the interest rate.
+It cannot on these terms. If the bank finances 80% of the price, the apartment
+requires a monthly income of about R$ `r num(needed)`, and this household can
+afford a price of about R$ `r num(limit_sac)`. Putting all its savings into the
+down payment raises that price to about R$ `r num(loan_sac + savings)`. The sections
+below derive these numbers and show how they change with the type of mortgage and
+the interest rate.
 
 All prices, incomes, savings, rates and fees in this vignette are illustrative.
 They are not market data or quotes from a lender.
@@ -98,9 +100,10 @@ monthly rate. Pass `rate_type = "nominal"` for those.
 Brazilian mortgage payments also include two insurance premiums and an
 administrative fee. MIP (*Morte e Invalidez Permanente*) covers the borrower's
 death or permanent disability and is charged on the outstanding balance. DFI
-(*Danos Físicos ao Imóvel*) covers damage to the property and is charged on its
-price. These charges vary by lender, and MIP rates also depend on the borrower's
-age, so all three default to zero.
+(*Danos Físicos ao Imóvel*) covers damage to the property. Insurers charge it on
+the appraised value, and morar uses the price as an approximation. These charges
+vary by lender, and MIP rates also depend on the borrower's age, so all three
+default to zero.
 
 ```{r}
 #| label: charges
@@ -263,9 +266,9 @@ largest_loan / (largest_loan + savings)
 ```
 
 The affordable price rises to about R$ `r num(loan_sac + savings)`, still short of
-R$ 500,000. The implied LTV is below the 80% limit, so the result is consistent
-with the default terms. This shortcut works when `dfi_rate` is zero, because DFI
-depends on the price and not on the loan.
+R$ 500,000. This shortcut is valid under two conditions. The implied LTV must not
+exceed the lender's limit, and here it is below 80%. `dfi_rate` must also be zero,
+because DFI depends on the price and not on the loan.
 
 ## The effect of the interest rate
 
@@ -303,17 +306,32 @@ price_change <- 100 * (1 - by_rate$max_price[4] / by_rate$max_price[1])
 ```
 
 The second column is the income needed for the R$ 500,000 apartment, and the third
-is the highest price that R$ 12,000 a month can support. When the rate goes from 8%
-to 14%, the required income rises by `r num(income_change)`% and the highest price
-falls by `r num(price_change)`%. The payment rises less than the rate does because
-the principal part of a SAC payment does not depend on interest. Even at 8%, this
-household falls just short of the apartment.
+is the highest price that R$ 12,000 a month can support. Both keep the LTV at 80%.
+When the rate goes from 8% to 14%, the required income rises by
+`r num(income_change)`% and the highest price falls by `r num(price_change)`%. The payment rises less than the rate does because
+the principal part of a SAC payment does not depend on interest.
+
+At 8% and an 80% LTV, the household falls just short of the apartment. Its full
+savings close the gap.
+
+```{r}
+#| label: eight-percent
+loan_at_8 <- max_loan(income, i = 0.08)
+loan_at_8 + savings
+
+# Implied LTV
+loan_at_8 / (loan_at_8 + savings)
+```
+
+At 8%, a down payment of R$ 110,000 brings the LTV to 78%, and the household meets
+both the income and the down payment requirements.
 
 ## Affordability indices
 
 The last column of the table is the Housing Affordability Index (HAI), which
-divides household income by the income required and multiplies the result by 100. A
-household with an HAI of 100 qualifies exactly.
+divides household income by the income required and multiplies the result by 100. At
+an HAI of 100, income is exactly what the first payment requires. The index does
+not check whether the household can afford the down payment.
 
 ```{r}
 #| label: hai
@@ -321,7 +339,7 @@ calc_hai(price, income, i = rate)
 ```
 
 At 11%, the household has `r num(calc_hai(price, income, i = rate))`% of the income
-it needs.
+it needs for a loan at 80% LTV.
 
 The price-to-income ratio (PIR) divides the price by annual income. It ignores
 credit conditions, so it stays the same at every interest rate.

@@ -27,6 +27,14 @@ For a complete example, see `vignette("morar")`.
 pak::pak("viniciusoike/morar")
 ```
 
+pak does not build vignettes from GitHub by default. To include
+`vignette("morar")`, install with these options.
+
+``` r
+options(pkg.build_vignettes = TRUE)
+pak::pak("viniciusoike/morar", dependencies = TRUE)
+```
+
 ## Income and price
 
 `min_income()` returns the monthly income needed to finance a property,
