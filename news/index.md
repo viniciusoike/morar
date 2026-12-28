@@ -2,6 +2,10 @@
 
 ## morar 0.3.0
 
+- Added a vignette,
+  [`vignette("morar")`](https://viniciusoike.github.io/morar/articles/morar.md),
+  that works through one purchase from required income to affordability
+  indices.
 - Added an optional down-payment cash limit to
   [`max_price()`](https://viniciusoike.github.io/morar/reference/max_price.md)
   and

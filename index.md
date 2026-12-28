@@ -8,12 +8,25 @@ effective and nominal rates, insurance (MIP and DFI) and administrative
 fees. Every core function is vectorized, so it works on income or price
 distributions inside `dplyr::mutate()`.
 
+For a complete example, see
+[`vignette("morar")`](https://viniciusoike.github.io/morar/articles/morar.md).
+
 ## Installation
 
 ``` r
 
 # install.packages("pak")
 pak::pak("viniciusoike/morar")
+```
+
+pak does not build vignettes from GitHub by default. To include
+[`vignette("morar")`](https://viniciusoike.github.io/morar/articles/morar.md),
+install with these options.
+
+``` r
+
+options(pkg.build_vignettes = TRUE)
+pak::pak("viniciusoike/morar", dependencies = TRUE)
 ```
 
 ## Income and price
