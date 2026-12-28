@@ -1,5 +1,7 @@
 # morar 0.3.0
 
+* Added a vignette, `vignette("morar")`, that works through one purchase from
+  required income to affordability indices.
 * Added an optional down-payment cash limit to `max_price()` and `max_loan()`.
 * Clarified that affordability estimates use a fixed-rate, first-payment
   model and do not determine bank approval or model balance indexation.
