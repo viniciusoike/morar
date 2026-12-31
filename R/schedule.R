@@ -122,6 +122,21 @@ amortization_table <- function(
 
 #' @export
 print.morar_schedule <- function(x, ...) {
+  if (is_full_schedule(x)) {
+    print_loan_summary(x)
+  }
+  NextMethod()
+  return(invisible(x))
+}
+
+# Subsetting keeps the class and the `loan` attribute, so check that every
+# month is still there, in order, with the columns the summary reads.
+is_full_schedule <- function(x) {
+  has_columns <- all(c("period", "interest", "total_payment") %in% names(x))
+  return(has_columns && identical(x$period, seq_len(attr(x, "loan")$n)))
+}
+
+print_loan_summary <- function(x) {
   info <- attr(x, "loan")
   fmt <- function(v) {
     format(
@@ -142,6 +157,5 @@ print.morar_schedule <- function(x, ...) {
     "last R$ {fmt(x$total_payment[nrow(x)])} | ",
     "total interest R$ {fmt(sum(x$interest))}"
   )
-  NextMethod()
-  invisible(x)
+  return(invisible(x))
 }
