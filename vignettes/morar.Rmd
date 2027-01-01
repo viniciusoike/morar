@@ -44,7 +44,7 @@ limit_caixa <- max_price(
   income,
   i = rate,
   cash = savings,
-  ltv = default_ltv("price"),
+  ltv = caixa_ltv("price"),
   method = "price"
 )
 ```
@@ -138,7 +138,7 @@ monthly payment stays constant. Early payments are mostly interest, and the shar
 of principal grows over time.
 
 To compare the two systems, give both the same LTV. This example uses 70%, the
-limit that `default_ltv()` records for Price. It follows the convention of
+limit that `caixa_ltv()` records for Price. It follows the convention of
 Caixa, a state-owned bank, for loans funded by savings deposits (SBPE), as
 checked in September 2026. The limit for SAC is 80%.
 
@@ -279,7 +279,7 @@ max_price(
   income,
   i = rate,
   cash = savings,
-  ltv = default_ltv("price"),
+  ltv = caixa_ltv("price"),
   method = "price"
 )
 ```

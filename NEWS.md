@@ -5,8 +5,9 @@
 * Added an optional `cash` argument to `max_price()` and `max_loan()`. The
   household puts all of it into the purchase and borrows the rest, up to `ltv`
   of the price.
-* Changed the default `ltv` to 0.8 for every method. `default_ltv()` still
-  returns the Caixa SBPE limits, which now apply only when passed as `ltv`.
+* Changed the default `ltv` to 0.8 for every method.
+* Renamed `default_ltv()` to `caixa_ltv()`. It still returns the Caixa SBPE
+  limits, which now apply only when passed as `ltv`.
 * Added the "Impossibly unaffordable" category to `pir_category()`, for ratios
   of 9.0 and over. Ratios are now rounded to one decimal before they are
   classified.

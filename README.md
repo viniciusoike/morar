@@ -46,8 +46,8 @@ pak::pak("viniciusoike/morar", dependencies = TRUE)
 `min_income()` returns the monthly income needed to finance a property,
 and `max_price()` inverts it. By default the loan finances 80% of the
 price and the first payment may take 30% of income. Lenders may set a
-lower loan-to-value ratio (LTV) for some methods; `default_ltv()` has
-the Caixa SBPE limits, as checked in September 2026.
+lower loan-to-value ratio (LTV) for some methods; `caixa_ltv()` has the
+Caixa SBPE limits, as checked in September 2026.
 
 ``` r
 library(morar)

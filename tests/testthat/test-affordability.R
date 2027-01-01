@@ -59,10 +59,10 @@ test_that("every method finances 80% of the price by default", {
   }
 })
 
-test_that("default_ltv returns the Caixa limit for the method", {
-  expect_equal(default_ltv("sac"), 0.8)
-  expect_equal(default_ltv("price"), 0.7)
-  expect_equal(default_ltv("mixed"), 0.7)
+test_that("caixa_ltv returns the Caixa limit for the method", {
+  expect_equal(caixa_ltv("sac"), 0.8)
+  expect_equal(caixa_ltv("price"), 0.7)
+  expect_equal(caixa_ltv("mixed"), 0.7)
 })
 
 test_that("charges add MIP on the loan, DFI on the price and a flat fee", {

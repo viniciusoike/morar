@@ -4,7 +4,7 @@
 #'   fixed-rate calculations do not adjust the balance for TR or IPCA.
 #' @param ltv Loan-to-value ratio: the share of the price that the loan
 #'   finances, in (0, 1]. Default `0.8` for every `method`. Lenders may set a
-#'   lower limit for some methods; see [default_ltv()].
+#'   lower limit for some methods; see [caixa_ltv()].
 #' @param n Loan term in months. Default `360` (30 years).
 #' @param pti Maximum payment-to-income ratio: the share of monthly income
 #'   the first payment may take, in (0, 1]. Default `0.3`.
@@ -45,15 +45,15 @@ NULL
 #' @return A number in (0, 1].
 #' @export
 #' @examples
-#' default_ltv("sac")
-#' min_income(500000, i = 0.10, ltv = default_ltv("price"), method = "price")
-default_ltv <- function(method = c("sac", "price", "mixed")) {
+#' caixa_ltv("sac")
+#' min_income(500000, i = 0.10, ltv = caixa_ltv("price"), method = "price")
+caixa_ltv <- function(method = c("sac", "price", "mixed")) {
   method <- rlang::arg_match(method)
-  ltv_defaults[[method]]
+  caixa_ltv_limits[[method]]
 }
 
 # Caixa SBPE limits, checked 2026-09-30. Update when the rules change.
-ltv_defaults <- c(sac = 0.8, price = 0.7, mixed = 0.7)
+caixa_ltv_limits <- c(sac = 0.8, price = 0.7, mixed = 0.7)
 
 #' First-payment factor
 #'
@@ -193,7 +193,7 @@ min_income <- function(
 #' @param ltv Loan-to-value ratio, in (0, 1]. The share of the price that the
 #'   loan finances, or the largest share allowed when `cash` is given. Default
 #'   `0.8` for every `method`. Lenders may set a lower limit for some methods;
-#'   see [default_ltv()].
+#'   see [caixa_ltv()].
 #' @inheritParams min_income
 #'
 #' @return Numeric vector of maximum property prices.

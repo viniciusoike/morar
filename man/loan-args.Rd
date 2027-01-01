@@ -9,7 +9,7 @@ fixed-rate calculations do not adjust the balance for TR or IPCA.}
 
 \item{ltv}{Loan-to-value ratio: the share of the price that the loan
 finances, in (0, 1]. Default \code{0.8} for every \code{method}. Lenders may set a
-lower limit for some methods; see \code{\link[=default_ltv]{default_ltv()}}.}
+lower limit for some methods; see \code{\link[=caixa_ltv]{caixa_ltv()}}.}
 
 \item{n}{Loan term in months. Default \code{360} (30 years).}
 
