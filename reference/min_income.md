@@ -9,11 +9,12 @@ exceed `pti` of income.
 min_income(
   price,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
@@ -31,11 +32,16 @@ min_income(
   Annual interest rate in decimal form (e.g. `0.10`). These fixed-rate
   calculations do not adjust the balance for TR or IPCA.
 
+- ...:
+
+  Must be empty. The arguments after `...` must be named.
+
 - ltv:
 
-  Loan-to-value ratio, in (0, 1\]. `NULL` (default) uses
-  [`default_ltv()`](https://viniciusoike.github.io/morar/reference/default_ltv.md)
-  for the chosen `method`.
+  Loan-to-value ratio: the share of the price that the loan finances, in
+  (0, 1\]. Default `0.8` for every `method`. Lenders may set a lower
+  limit for some methods; see
+  [`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md).
 
 - n:
 
@@ -88,5 +94,5 @@ for all components at once.
 min_income(500000, i = 0.10)
 #> [1] 14335.89
 min_income(c(250000, 350000, 500000), i = 0.10, method = "price")
-#> [1] 4934.363 6908.108 9868.726
+#> [1]  5639.272  7894.981 11278.544
 ```

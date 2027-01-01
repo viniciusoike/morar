@@ -88,12 +88,12 @@ wants to buy an apartment that costs R$ 500,000, and a bank offers a
 <span><span class="va">income</span> <span class="op">&lt;-</span> <span class="fl">12000</span></span>
 <span><span class="va">savings</span> <span class="op">&lt;-</span> <span class="fl">110000</span></span>
 <span><span class="va">rate</span> <span class="op">&lt;-</span> <span class="fl">0.11</span></span></code></pre></div>
-<p>It cannot on these terms. If the bank finances 80% of the price, the
-apartment requires a monthly income of about R$ 15,350, and this
-household can afford a price of about R$ 390,884. Putting all its
-savings into the down payment raises that price to about R$ 422,707. The
-sections below derive these numbers and show how they change with the
-type of mortgage and the interest rate.</p>
+<p>It cannot under SAC, a common type of mortgage in Brazil. If the bank
+finances 80% of the price, the apartment requires a monthly income of
+about R$ 15,350. With all its savings in the purchase, this household
+can afford a price of about R$ 422,707. The sections below derive these
+numbers and show how they change with the type of mortgage and the
+interest rate.</p>
 <p>All prices, incomes, savings, rates and fees in this vignette are
 illustrative. They are not market data or quotes from a lender.</p>
 <div class="section level2">
@@ -164,11 +164,11 @@ required income. The remaining examples leave them out.</p>
 <p>The main alternative to SAC is the Price system, the standard annuity
 loan. Its monthly payment stays constant. Early payments are mostly
 interest, and the share of principal grows over time.</p>
-<p>The two systems have different default LTVs in morar:
-<code><a href="../reference/default_ltv.html">default_ltv()</a></code> returns 80% for SAC and 70% for Price. These
-values follow the convention of Caixa, a state-owned bank, for loans
-funded by savings deposits (SBPE), as checked in September 2026. To
-compare the systems themselves, give both the same LTV.</p>
+<p>To compare the two systems, give both the same LTV. This example uses
+70%, the limit that <code><a href="../reference/caixa_ltv.html">caixa_ltv()</a></code> records for Price. It
+follows the convention of Caixa, a state-owned bank, for loans funded by
+savings deposits (SBPE), as checked in September 2026. The limit for SAC
+is 80%.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/min_income.html">min_income</a></span><span class="op">(</span><span class="va">price</span>, i <span class="op">=</span> <span class="va">rate</span>, ltv <span class="op">=</span> <span class="fl">0.7</span>, method <span class="op">=</span> <span class="st">"sac"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 13431.1</span></span>
@@ -232,53 +232,59 @@ they repay principal more slowly and so owe more for longer.</p>
 <div class="section level2">
 <h2 id="the-price-an-income-can-support">The price an income can support<a class="anchor" aria-label="anchor" href="#the-price-an-income-can-support"></a>
 </h2>
-<p><code><a href="../reference/max_price.html">max_price()</a></code> answers the inverse question. Its
-<code>cash</code> argument caps the price at what the down payment
-allows, and the lower of the income and cash limits applies.</p>
+<p><code><a href="../reference/max_price.html">max_price()</a></code> answers the inverse question.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Income limit alone</span></span>
-<span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 390883.8</span></span>
-<span></span>
-<span><span class="co"># Income and cash limits together</span></span>
-<span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span>, cash <span class="op">=</span> <span class="va">savings</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 390883.8</span></span></code></pre></div>
-<p>The two results are equal, so income is what limits this household
-under SAC. Its savings would cover a 20% down payment on a property of
-up to R$ 550,000.</p>
-<p>Price reverses the situation.</p>
+<p>This result assumes that the loan finances exactly 80% of the price
+and that the household has the other 20%. The household in this example
+has more than that. To use its savings, pass them as
+<code>cash</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span>, method <span class="op">=</span> <span class="st">"price"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 563071.7</span></span>
-<span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span>, method <span class="op">=</span> <span class="st">"price"</span>, cash <span class="op">=</span> <span class="va">savings</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 366666.7</span></span></code></pre></div>
-<p>The lower first payment raises the income limit above R$ 500,000, but
-a 70% LTV requires a 30% down payment. The savings support a price of
-only R$ 366,667, which is less than under SAC.</p>
-<p><code><a href="../reference/max_price.html">max_price()</a></code> keeps the LTV fixed, so it does not put
-leftover savings toward a larger down payment. In the SAC example the
-household spends R$ 78,177 of its R$ 110,000. To use all of it, add the
-savings to the largest loan that the income supports.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span>, cash <span class="op">=</span> <span class="va">savings</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 422707.1</span></span></code></pre></div>
+<p>The loan is the largest one the income supports, and all the savings
+go on top of it. <code><a href="../reference/max_loan.html">max_loan()</a></code> returns that loan, which gives
+the LTV.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">largest_loan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/max_loan.html">max_loan</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span><span class="op">)</span></span>
-<span><span class="va">largest_loan</span> <span class="op">+</span> <span class="va">savings</span></span>
-<span><span class="co">#&gt; [1] 422707.1</span></span>
-<span></span>
-<span><span class="co"># Implied LTV</span></span>
+<code class="sourceCode R"><span><span class="va">largest_loan</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/max_loan.html">max_loan</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span>, cash <span class="op">=</span> <span class="va">savings</span><span class="op">)</span></span>
+<span><span class="va">largest_loan</span></span>
+<span><span class="co">#&gt; [1] 312707.1</span></span>
 <span><span class="va">largest_loan</span> <span class="op">/</span> <span class="op">(</span><span class="va">largest_loan</span> <span class="op">+</span> <span class="va">savings</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7397725</span></span></code></pre></div>
-<p>The affordable price rises to about R$ 422,707, still short of R$
-500,000. This shortcut is valid under two conditions. The implied LTV
-must not exceed the lender’s limit, and here it is below 80%.
-<code>dfi_rate</code> must also be zero, because DFI depends on the
-price and not on the loan.</p>
+<p>The LTV is below 80%, so income is what limits this household. With
+<code>cash</code>, the <code>ltv</code> argument is the largest share of
+the price that the bank finances. It takes over when savings are small.
+With R$ 50,000, the household can only afford a price of which R$ 50,000
+is 20%.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span>, cash <span class="op">=</span> <span class="fl">50000</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 250000</span></span></code></pre></div>
+<p>Price has a lower first payment, so the same income supports a larger
+loan.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span>, cash <span class="op">=</span> <span class="va">savings</span>, method <span class="op">=</span> <span class="st">"price"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 504150.2</span></span></code></pre></div>
+<p>On these terms the household could buy the apartment, but the bank
+would have to finance 78% of it. Under the 70% limit for Price, savings
+limit this household.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span></span>
+<span>  <span class="va">income</span>,</span>
+<span>  i <span class="op">=</span> <span class="va">rate</span>,</span>
+<span>  cash <span class="op">=</span> <span class="va">savings</span>,</span>
+<span>  ltv <span class="op">=</span> <span class="fu"><a href="../reference/caixa_ltv.html">caixa_ltv</a></span><span class="op">(</span><span class="st">"price"</span><span class="op">)</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"price"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 366666.7</span></span></code></pre></div>
+<p>The price falls to R$ 366,667, which is less than under SAC.</p>
 </div>
 <div class="section level2">
 <h2 id="the-effect-of-the-interest-rate">The effect of the interest rate<a class="anchor" aria-label="anchor" href="#the-effect-of-the-interest-rate"></a>
 </h2>
 <p>The affordability functions are vectorized, so one call covers
 several rates.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.08</span>, <span class="fl">0.10</span>, <span class="fl">0.12</span>, <span class="fl">0.14</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">by_rate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -293,8 +299,8 @@ several rates.</p>
 <span>  digits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Rate (% a year)"</span>,</span>
-<span>    <span class="st">"Income needed (R$)"</span>,</span>
-<span>    <span class="st">"Highest price (R$)"</span>,</span>
+<span>    <span class="st">"Income needed (R\\$)"</span>,</span>
+<span>    <span class="st">"Highest price (R\\$)"</span>,</span>
 <span>    <span class="st">"HAI"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  format.args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>big.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span></span>
@@ -302,10 +308,9 @@ several rates.</p>
 <table class="table">
 <thead><tr class="header">
 <th align="right">Rate (% a year)</th>
-<th align="right">Income needed
-(R<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">|</mo><mi>H</mi><mi>i</mi><mi>g</mi><mi>h</mi><mi>e</mi><mi>s</mi><mi>t</mi><mi>p</mi><mi>r</mi><mi>i</mi><mi>c</mi><mi>e</mi><mo stretchy="false" form="prefix">(</mo><mi>R</mi></mrow><annotation encoding="application/x-tex">)| Highest price (R</annotation></semantics></math>)</th>
+<th align="right">Income needed (R$)</th>
+<th align="right">Highest price (R$)</th>
 <th align="right">HAI</th>
-<th align="right"></th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -342,13 +347,13 @@ payment rises less than the rate does because the principal part of a
 SAC payment does not depend on interest.</p>
 <p>At 8% and an 80% LTV, the household falls just short of the
 apartment. Its full savings close the gap.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">loan_at_8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/max_loan.html">max_loan</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="fl">0.08</span><span class="op">)</span></span>
-<span><span class="va">loan_at_8</span> <span class="op">+</span> <span class="va">savings</span></span>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">price_at_8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/max_price.html">max_price</a></span><span class="op">(</span><span class="va">income</span>, i <span class="op">=</span> <span class="fl">0.08</span>, cash <span class="op">=</span> <span class="va">savings</span><span class="op">)</span></span>
+<span><span class="va">price_at_8</span></span>
 <span><span class="co">#&gt; [1] 500802.8</span></span>
 <span></span>
-<span><span class="co"># Implied LTV</span></span>
-<span><span class="va">loan_at_8</span> <span class="op">/</span> <span class="op">(</span><span class="va">loan_at_8</span> <span class="op">+</span> <span class="va">savings</span><span class="op">)</span></span>
+<span><span class="co"># LTV</span></span>
+<span><span class="op">(</span><span class="va">price_at_8</span> <span class="op">-</span> <span class="va">savings</span><span class="op">)</span> <span class="op">/</span> <span class="va">price_at_8</span></span>
 <span><span class="co">#&gt; [1] 0.7803527</span></span></code></pre></div>
 <p>At 8%, a down payment of R$ 110,000 brings the LTV to 78%, and the
 household meets both the income and the down payment requirements.</p>
@@ -361,7 +366,7 @@ household meets both the income and the down payment requirements.</p>
 multiplies the result by 100. At an HAI of 100, income is exactly what
 the first payment requires. The index does not check whether the
 household can afford the down payment.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/calc_hai.html">calc_hai</a></span><span class="op">(</span><span class="va">price</span>, <span class="va">income</span>, i <span class="op">=</span> <span class="va">rate</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 78.17677</span></span></code></pre></div>
 <p>At 11%, the household has 78% of the income it needs for a loan at
@@ -369,20 +374,18 @@ household can afford the down payment.</p>
 <p>The price-to-income ratio (PIR) divides the price by annual income.
 It ignores credit conditions, so it stays the same at every interest
 rate.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pir</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/calc_pir.html">calc_pir</a></span><span class="op">(</span><span class="va">price</span>, <span class="va">income</span><span class="op">)</span></span>
 <span><span class="va">pir</span></span>
 <span><span class="co">#&gt; [1] 3.472222</span></span>
 <span><span class="fu"><a href="../reference/pir_category.html">pir_category</a></span><span class="op">(</span><span class="va">pir</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] Moderately unaffordable</span></span>
-<span><span class="co">#&gt; 4 Levels: Affordable &lt; Moderately unaffordable &lt; ... &lt; Severely unaffordable</span></span></code></pre></div>
-<p>The apartment costs about 3.5 years of income. The category uses
-cutoffs of 3, 4 and 5 from the Demographia International Housing
-Affordability report. The report applies them to the median price and
-median income of a whole market, so read the label for a single
-household as a rough reference. Its 2024 edition also separates ratios
-of 9 or more, which <code><a href="../reference/pir_category.html">pir_category()</a></code> includes in “Severely
-unaffordable”.</p>
+<span><span class="co">#&gt; 5 Levels: Affordable &lt; Moderately unaffordable &lt; ... &lt; Impossibly unaffordable</span></span></code></pre></div>
+<p>The apartment costs about 3.5 years of income. The categories come
+from the Demographia International Housing Affordability report. The
+report applies them to the median price and median income of a whole
+market, so read the label for a single household as a rough
+reference.</p>
 <p>Both indices accept vectors, so they also work with median prices and
 incomes by city or by year.</p>
 </div>
@@ -402,10 +405,11 @@ reference rate, or by the IPCA, the consumer price index. At the same
 contract rate, a positive index makes later payments higher than the
 ones shown here.</li>
 <li>It counts only the down payment as an upfront cost. Transfer tax,
-registration and other purchase costs need separate savings.</li>
-<li>Its default LTVs are a dated convention. Pass <code>ltv</code>,
-<code>pti</code> and <code>n</code> to match the terms of a specific
-lender.</li>
+registration and other purchase costs need separate savings, so subtract
+them from <code>cash</code>.</li>
+<li>Its defaults are not the terms of a specific lender. Pass
+<code>ltv</code>, <code>pti</code> and <code>n</code> to match
+them.</li>
 </ul>
 <p>See <code><a href="../reference/min_income.html">?min_income</a></code> and <code><a href="../reference/max_price.html">?max_price</a></code> for all
 arguments, and <code><a href="../reference/loan_summary.html">loan_summary()</a></code> for a table with every

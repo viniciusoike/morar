@@ -9,10 +9,11 @@ amortization, including insurance and fees.
 amortization_table(
   price,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
@@ -30,11 +31,16 @@ amortization_table(
   Annual interest rate in decimal form (e.g. `0.10`). These fixed-rate
   calculations do not adjust the balance for TR or IPCA.
 
+- ...:
+
+  Must be empty. The arguments after `...` must be named.
+
 - ltv:
 
-  Loan-to-value ratio, in (0, 1\]. `NULL` (default) uses
-  [`default_ltv()`](https://viniciusoike.github.io/morar/reference/default_ltv.md)
-  for the chosen `method`.
+  Loan-to-value ratio: the share of the price that the loan finances, in
+  (0, 1\]. Default `0.8` for every `method`. Lenders may set a lower
+  limit for some methods; see
+  [`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md).
 
 - n:
 
@@ -68,10 +74,10 @@ amortization_table(
 ## Value
 
 A tibble of class `morar_schedule` with one row per month and columns
-`period`, `balance_start`, `interest`, `principal`, `payment` (interest
-plus principal), `charges` (MIP, DFI and the administrative fee),
-`total_payment` and `balance_end`. Loan parameters and totals are stored
-in the `loan` attribute.
+`period`, `balance_start`, `interest`, `principal`, `charges` (MIP, DFI
+and the administrative fee), `payment` (interest, principal and charges)
+and `balance_end`. Loan parameters and totals are stored in the `loan`
+attribute.
 
 ## Examples
 
@@ -80,21 +86,20 @@ sched <- amortization_table(500000, i = 0.10)
 sched
 #> SAC schedule: R$ 400.000,00 over 360 months at 10% a.a. (effective)
 #> First payment R$ 4.300,77 | last R$ 1.119,97 | total interest R$ 575.732,94
-#> # A tibble: 360 × 8
-#>    period balance_start interest principal payment charges total_payment
-#>     <int>         <dbl>    <dbl>     <dbl>   <dbl>   <dbl>         <dbl>
-#>  1      1       400000     3190.     1111.   4301.       0         4301.
-#>  2      2       398889.    3181.     1111.   4292.       0         4292.
-#>  3      3       397778.    3172.     1111.   4283.       0         4283.
-#>  4      4       396667.    3163.     1111.   4274.       0         4274.
-#>  5      5       395556.    3154.     1111.   4265.       0         4265.
-#>  6      6       394444.    3145.     1111.   4256.       0         4256.
-#>  7      7       393333.    3136.     1111.   4248.       0         4248.
-#>  8      8       392222.    3128.     1111.   4239.       0         4239.
-#>  9      9       391111.    3119.     1111.   4230.       0         4230.
-#> 10     10       390000     3110.     1111.   4221.       0         4221.
+#> # A tibble: 360 × 7
+#>    period balance_start interest principal charges payment balance_end
+#>     <int>         <dbl>    <dbl>     <dbl>   <dbl>   <dbl>       <dbl>
+#>  1      1       400000     3190.     1111.       0   4301.     398889.
+#>  2      2       398889.    3181.     1111.       0   4292.     397778.
+#>  3      3       397778.    3172.     1111.       0   4283.     396667.
+#>  4      4       396667.    3163.     1111.       0   4274.     395556.
+#>  5      5       395556.    3154.     1111.       0   4265.     394444.
+#>  6      6       394444.    3145.     1111.       0   4256.     393333.
+#>  7      7       393333.    3136.     1111.       0   4248.     392222.
+#>  8      8       392222.    3128.     1111.       0   4239.     391111.
+#>  9      9       391111.    3119.     1111.       0   4230.     390000 
+#> 10     10       390000     3110.     1111.       0   4221.     388889.
 #> # ℹ 350 more rows
-#> # ℹ 1 more variable: balance_end <dbl>
 
 # Compare methods
 sac <- amortization_table(500000, i = 0.10, ltv = 0.7, method = "sac")

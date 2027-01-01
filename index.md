@@ -41,9 +41,11 @@ pak::pak("viniciusoike/morar", dependencies = TRUE)
 [`min_income()`](https://viniciusoike.github.io/morar/reference/min_income.md)
 returns the monthly income needed to finance a property, and
 [`max_price()`](https://viniciusoike.github.io/morar/reference/max_price.md)
-inverts it. By default the first payment may take 30% of income. The
-default loan-to-value ratio uses a Caixa SBPE convention checked in
-September 2026; pass `ltv` for another product or lender.
+inverts it. By default the loan finances 80% of the price and the first
+payment may take 30% of income. Lenders may set a lower loan-to-value
+ratio (LTV) for some methods;
+[`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md)
+has the Caixa SBPE limits, as checked in September 2026.
 
 ``` r
 
@@ -58,25 +60,18 @@ max_price(c(5000, 10000, 20000), i = 0.11)
 #> [1] 162868.3 325736.5 651473.1
 ```
 
-Pass `cash` to cap the price at what the available down payment
-supports. The lower of the income and cash limits binds. Compare the
-result with the limit without `cash`: a lower result means the down
-payment binds; an equal result means cash does not tighten the income
-limit.
-[`loan_summary()`](https://viniciusoike.github.io/morar/reference/loan_summary.md)
-reports the required down payment for a property. The chosen `ltv` stays
-fixed; extra cash does not reduce the modeled loan.
+Pass `cash` to put the household’s savings into the purchase. The loan
+covers the rest, up to `ltv` of the price.
 
 ``` r
 
-max_price(10000, i = 0.11, ltv = 0.8)
-#> [1] 325736.5
-max_price(10000, i = 0.11, ltv = 0.8, cash = 50000)
+# Savings above the 20% down payment raise the price
+max_price(10000, i = 0.11, cash = 100000)
+#> [1] 360589.2
+
+# Savings below it lower the price
+max_price(10000, i = 0.11, cash = 50000)
 #> [1] 250000
-max_price(5000, i = 0.11, ltv = 0.8, cash = 50000)
-#> [1] 162868.3
-loan_summary(250000, i = 0.11, ltv = 0.8)$down_payment
-#> [1] 50000
 ```
 
 The first payment includes insurance and fees. MIP depends on the
@@ -102,11 +97,11 @@ returns every component at once:
 
 loan_summary(c(300000, 500000, 800000), i = 0.11, method = "price")
 #> # A tibble: 3 × 9
-#>    price down_payment   loan charges first_payment min_income rate_monthly  term
+#>    price down_payment   loan charges first_payment min_income rate_monthly     n
 #>    <dbl>        <dbl>  <dbl>   <dbl>         <dbl>      <dbl>        <dbl> <dbl>
-#> 1 300000        90000 210000       0         1918.      6394.      0.00873   360
-#> 2 500000       150000 350000       0         3197.     10656.      0.00873   360
-#> 3 800000       240000 560000       0         5115.     17049.      0.00873   360
+#> 1 300000        60000 240000       0         2192.      7307.      0.00873   360
+#> 2 500000       100000 400000       0         3653.     12178.      0.00873   360
+#> 3 800000       160000 640000       0         5845.     19485.      0.00873   360
 #> # ℹ 1 more variable: method <chr>
 ```
 
@@ -120,21 +115,20 @@ builds the month-by-month schedule for one loan.
 amortization_table(500000, i = 0.11, n = 420, admin_fee = 25)
 #> SAC schedule: R$ 400.000,00 over 420 months at 11% a.a. (effective)
 #> First payment R$ 4.471,22 | last R$ 985,70 | total interest R$ 735.452,80
-#> # A tibble: 420 × 8
-#>    period balance_start interest principal payment charges total_payment
-#>     <int>         <dbl>    <dbl>     <dbl>   <dbl>   <dbl>         <dbl>
-#>  1      1       400000     3494.      952.   4446.      25         4471.
-#>  2      2       399048.    3486.      952.   4438.      25         4463.
-#>  3      3       398095.    3477.      952.   4430.      25         4455.
-#>  4      4       397143.    3469.      952.   4421.      25         4446.
-#>  5      5       396190.    3461.      952.   4413.      25         4438.
-#>  6      6       395238.    3452.      952.   4405.      25         4430.
-#>  7      7       394286.    3444.      952.   4396.      25         4421.
-#>  8      8       393333.    3436.      952.   4388.      25         4413.
-#>  9      9       392381.    3427.      952.   4380.      25         4405.
-#> 10     10       391429.    3419.      952.   4371.      25         4396.
+#> # A tibble: 420 × 7
+#>    period balance_start interest principal charges payment balance_end
+#>     <int>         <dbl>    <dbl>     <dbl>   <dbl>   <dbl>       <dbl>
+#>  1      1       400000     3494.      952.      25   4471.     399048.
+#>  2      2       399048.    3486.      952.      25   4463.     398095.
+#>  3      3       398095.    3477.      952.      25   4455.     397143.
+#>  4      4       397143.    3469.      952.      25   4446.     396190.
+#>  5      5       396190.    3461.      952.      25   4438.     395238.
+#>  6      6       395238.    3452.      952.      25   4430.     394286.
+#>  7      7       394286.    3444.      952.      25   4421.     393333.
+#>  8      8       393333.    3436.      952.      25   4413.     392381.
+#>  9      9       392381.    3427.      952.      25   4405.     391429.
+#> 10     10       391429.    3419.      952.      25   4396.     390476.
 #> # ℹ 410 more rows
-#> # ℹ 1 more variable: balance_end <dbl>
 ```
 
 ## Affordability indices
@@ -154,7 +148,7 @@ pir
 #> [1] 3.75
 pir_category(pir)
 #> [1] Moderately unaffordable
-#> 4 Levels: Affordable < Moderately unaffordable < ... < Severely unaffordable
+#> 5 Levels: Affordable < Moderately unaffordable < ... < Impossibly unaffordable
 ```
 
 ## Conventions
@@ -166,10 +160,12 @@ pir_category(pir)
   `"nominal"` divides it by 12.
 - Affordability uses the first payment, the highest one under SAC. This
   is an estimate of qualifying income, not a bank approval decision.
-- `ltv = NULL` uses `default_ltv(method)`: 80% for SAC, 70% for Price
-  and mixed, under the dated Caixa SBPE convention above.
-- `cash` covers the down payment only. Purchase taxes, registration and
-  other upfront costs are outside the calculation.
+- `ltv` is 0.8 for every method. Without `cash` it is the exact share of
+  the price that the loan finances, and with `cash` it is the largest
+  share allowed.
+- `cash` goes entirely into the price. Purchase taxes, registration and
+  other upfront costs are outside the calculation, so subtract them
+  first.
 - [`calc_pir()`](https://viniciusoike.github.io/morar/reference/calc_pir.md)
   annualizes income with `annual_factor = 12`; use `40 / 3` to include
   the 13th salary and the vacation bonus.

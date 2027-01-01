@@ -55,10 +55,11 @@ amortization, including insurance and fees.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">amortization_table</span><span class="op">(</span></span>
 <span>  <span class="va">price</span>,</span>
 <span>  <span class="va">i</span>,</span>
-<span>  ltv <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  ltv <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">360</span>,</span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sac"</span>, <span class="st">"price"</span>, <span class="st">"mixed"</span><span class="op">)</span>,</span>
-<span>  rate_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"effective"</span>, <span class="st">"nominal"</span><span class="op">)</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"sac"</span>,</span>
+<span>  rate_type <span class="op">=</span> <span class="st">"effective"</span>,</span>
 <span>  mip_rate <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  dfi_rate <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  admin_fee <span class="op">=</span> <span class="fl">0</span></span>
@@ -78,9 +79,14 @@ amortization, including insurance and fees.</p>
 fixed-rate calculations do not adjust the balance for TR or IPCA.</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. The arguments after <code>...</code> must be named.</p></dd>
+
+
 <dt id="arg-ltv">ltv<a class="anchor" aria-label="anchor" href="#arg-ltv"></a></dt>
-<dd><p>Loan-to-value ratio, in (0, 1]. <code>NULL</code> (default) uses
-<code><a href="default_ltv.html">default_ltv()</a></code> for the chosen <code>method</code>.</p></dd>
+<dd><p>Loan-to-value ratio: the share of the price that the loan
+finances, in (0, 1]. Default <code>0.8</code> for every <code>method</code>. Lenders may set a
+lower limit for some methods; see <code><a href="caixa_ltv.html">caixa_ltv()</a></code>.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -115,10 +121,10 @@ the property price. Default <code>0</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble of class <code>morar_schedule</code> with one row per month and
-columns <code>period</code>, <code>balance_start</code>, <code>interest</code>, <code>principal</code>, <code>payment</code>
-(interest plus principal), <code>charges</code> (MIP, DFI and the administrative
-fee), <code>total_payment</code> and <code>balance_end</code>. Loan parameters and totals are
-stored in the <code>loan</code> attribute.</p>
+columns <code>period</code>, <code>balance_start</code>, <code>interest</code>, <code>principal</code>, <code>charges</code>
+(MIP, DFI and the administrative fee), <code>payment</code> (interest, principal and
+charges) and <code>balance_end</code>. Loan parameters and totals are stored in the
+<code>loan</code> attribute.</p>
     </div>
 
     <div class="section level2">
@@ -127,21 +133,20 @@ stored in the <code>loan</code> attribute.</p>
 <span class="r-in"><span><span class="va">sched</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="font-weight: bold;">SAC</span> schedule: R$ 400.000,00 over 360 months at 10% a.a. (effective)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> First payment R$ 4.300,77 | last R$ 1.119,97 | total interest R$ 575.732,94</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 360 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    period balance_start interest principal payment charges total_payment</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>      1       <span style="text-decoration: underline;">400</span>000     <span style="text-decoration: underline;">3</span>190.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>301.       0         <span style="text-decoration: underline;">4</span>301.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>      2       <span style="text-decoration: underline;">398</span>889.    <span style="text-decoration: underline;">3</span>181.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>292.       0         <span style="text-decoration: underline;">4</span>292.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>      3       <span style="text-decoration: underline;">397</span>778.    <span style="text-decoration: underline;">3</span>172.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>283.       0         <span style="text-decoration: underline;">4</span>283.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>      4       <span style="text-decoration: underline;">396</span>667.    <span style="text-decoration: underline;">3</span>163.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>274.       0         <span style="text-decoration: underline;">4</span>274.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>      5       <span style="text-decoration: underline;">395</span>556.    <span style="text-decoration: underline;">3</span>154.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>265.       0         <span style="text-decoration: underline;">4</span>265.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>      6       <span style="text-decoration: underline;">394</span>444.    <span style="text-decoration: underline;">3</span>145.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>256.       0         <span style="text-decoration: underline;">4</span>256.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>      7       <span style="text-decoration: underline;">393</span>333.    <span style="text-decoration: underline;">3</span>136.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>248.       0         <span style="text-decoration: underline;">4</span>248.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>      8       <span style="text-decoration: underline;">392</span>222.    <span style="text-decoration: underline;">3</span>128.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>239.       0         <span style="text-decoration: underline;">4</span>239.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>      9       <span style="text-decoration: underline;">391</span>111.    <span style="text-decoration: underline;">3</span>119.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>230.       0         <span style="text-decoration: underline;">4</span>230.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>     10       <span style="text-decoration: underline;">390</span>000     <span style="text-decoration: underline;">3</span>110.     <span style="text-decoration: underline;">1</span>111.   <span style="text-decoration: underline;">4</span>221.       0         <span style="text-decoration: underline;">4</span>221.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 360 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    period balance_start interest principal charges payment balance_end</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>      1       <span style="text-decoration: underline;">400</span>000     <span style="text-decoration: underline;">3</span>190.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>301.     <span style="text-decoration: underline;">398</span>889.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>      2       <span style="text-decoration: underline;">398</span>889.    <span style="text-decoration: underline;">3</span>181.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>292.     <span style="text-decoration: underline;">397</span>778.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>      3       <span style="text-decoration: underline;">397</span>778.    <span style="text-decoration: underline;">3</span>172.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>283.     <span style="text-decoration: underline;">396</span>667.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>      4       <span style="text-decoration: underline;">396</span>667.    <span style="text-decoration: underline;">3</span>163.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>274.     <span style="text-decoration: underline;">395</span>556.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>      5       <span style="text-decoration: underline;">395</span>556.    <span style="text-decoration: underline;">3</span>154.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>265.     <span style="text-decoration: underline;">394</span>444.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>      6       <span style="text-decoration: underline;">394</span>444.    <span style="text-decoration: underline;">3</span>145.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>256.     <span style="text-decoration: underline;">393</span>333.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>      7       <span style="text-decoration: underline;">393</span>333.    <span style="text-decoration: underline;">3</span>136.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>248.     <span style="text-decoration: underline;">392</span>222.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>      8       <span style="text-decoration: underline;">392</span>222.    <span style="text-decoration: underline;">3</span>128.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>239.     <span style="text-decoration: underline;">391</span>111.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>      9       <span style="text-decoration: underline;">391</span>111.    <span style="text-decoration: underline;">3</span>119.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>230.     <span style="text-decoration: underline;">390</span>000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>     10       <span style="text-decoration: underline;">390</span>000     <span style="text-decoration: underline;">3</span>110.     <span style="text-decoration: underline;">1</span>111.       0   <span style="text-decoration: underline;">4</span>221.     <span style="text-decoration: underline;">388</span>889.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 350 more rows</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1 more variable: balance_end &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Compare methods</span></span></span>
 <span class="r-in"><span><span class="va">sac</span> <span class="op">&lt;-</span> <span class="fu">amortization_table</span><span class="op">(</span><span class="fl">500000</span>, i <span class="op">=</span> <span class="fl">0.10</span>, ltv <span class="op">=</span> <span class="fl">0.7</span>, method <span class="op">=</span> <span class="st">"sac"</span><span class="op">)</span></span></span>

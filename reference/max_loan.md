@@ -1,8 +1,9 @@
 # Maximum loan amount for a given income
 
-The largest debt (financed amount) whose first payment fits within `pti`
-of income and, when `cash` is supplied, whose down payment is
-affordable. Equal to `max_price() * ltv`.
+The loan behind
+[`max_price()`](https://viniciusoike.github.io/morar/reference/max_price.md):
+`ltv` times the price without `cash`, or the price minus `cash` when it
+is given.
 
 ## Usage
 
@@ -10,11 +11,12 @@ affordable. Equal to `max_price() * ltv`.
 max_loan(
   income,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0,
@@ -33,11 +35,17 @@ max_loan(
   Annual interest rate in decimal form (e.g. `0.10`). These fixed-rate
   calculations do not adjust the balance for TR or IPCA.
 
+- ...:
+
+  Must be empty. The arguments after `...` must be named.
+
 - ltv:
 
-  Loan-to-value ratio, in (0, 1\]. `NULL` (default) uses
-  [`default_ltv()`](https://viniciusoike.github.io/morar/reference/default_ltv.md)
-  for the chosen `method`.
+  Loan-to-value ratio, in (0, 1\]. The share of the price that the loan
+  finances, or the largest share allowed when `cash` is given. Default
+  `0.8` for every `method`. Lenders may set a lower limit for some
+  methods; see
+  [`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md).
 
 - n:
 
@@ -75,8 +83,9 @@ max_loan(
 
 - cash:
 
-  Cash available for the down payment, in reais. `NULL` (default)
-  applies no cash constraint. Vectorized; may be zero.
+  Cash available for the purchase, in reais. `NULL` (default) assumes
+  the household has the down payment that `ltv` requires. Vectorized;
+  may be zero.
 
 ## Value
 

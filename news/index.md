@@ -6,10 +6,47 @@
   [`vignette("morar")`](https://viniciusoike.github.io/morar/articles/morar.md),
   that works through one purchase from required income to affordability
   indices.
-- Added an optional down-payment cash limit to
+- Added an optional `cash` argument to
   [`max_price()`](https://viniciusoike.github.io/morar/reference/max_price.md)
   and
   [`max_loan()`](https://viniciusoike.github.io/morar/reference/max_loan.md).
+  The household puts all of it into the purchase and borrows the rest,
+  up to `ltv` of the price.
+- Changed the default `ltv` to 0.8 for every method.
+- Renamed `default_ltv()` to
+  [`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md).
+  It still returns the Caixa SBPE limits, which now apply only when
+  passed as `ltv`.
+- Changed `method` and `rate_type` to accept only a single string. The
+  defaults are still `"sac"` and `"effective"`.
+- Required names for the optional arguments of every function that takes
+  loan terms, such as `min_income(500000, 0.10, ltv = 0.7)`.
+- Removed the old `payment` column of
+  [`amortization_table()`](https://viniciusoike.github.io/morar/reference/amortization_table.md),
+  which held interest plus principal only.
+- Renamed the `total_payment` column of
+  [`amortization_table()`](https://viniciusoike.github.io/morar/reference/amortization_table.md)
+  to `payment`. It includes insurance and fees.
+- Renamed the `term` column of
+  [`loan_summary()`](https://viniciusoike.github.io/morar/reference/loan_summary.md)
+  to `n`.
+- Removed `payment_factor()`. Use
+  [`first_payment()`](https://viniciusoike.github.io/morar/reference/first_payment.md)
+  instead.
+- Fixed error messages that named a function the user did not call or an
+  argument the user did not type.
+- Added the “Impossibly unaffordable” category to
+  [`pir_category()`](https://viniciusoike.github.io/morar/reference/pir_category.md),
+  for ratios of 9.0 and over. Ratios are now rounded to one decimal
+  before they are classified.
+- Fixed
+  [`amortization_table()`](https://viniciusoike.github.io/morar/reference/amortization_table.md)
+  schedules that did not repay the loan at annual rates of 100% or more.
+- Fixed Price and mixed results at rates very close to zero.
+- Rejected matrices as numeric arguments.
+- Fixed
+  [`loan_summary()`](https://viniciusoike.github.io/morar/reference/loan_summary.md)
+  showing tiny nonzero `charges` for loans without insurance or fees.
 - Clarified that affordability estimates use a fixed-rate, first-payment
   model and do not determine bank approval or model balance indexation.
 - Rejected non-finite numeric inputs and missing scalar schedule inputs
@@ -36,9 +73,8 @@
   function.
   [`amortization_table()`](https://viniciusoike.github.io/morar/reference/amortization_table.md)
   gains `charges` and `total_payment` columns.
-- Added
-  [`default_ltv()`](https://viniciusoike.github.io/morar/reference/default_ltv.md).
-  `ltv` now defaults to the Caixa SBPE limit for the chosen method.
+- Added `default_ltv()`. `ltv` now defaults to the Caixa SBPE limit for
+  the chosen method.
 - Added `annual_factor` to
   [`calc_pir()`](https://viniciusoike.github.io/morar/reference/calc_pir.md).
 - Fixed

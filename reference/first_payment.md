@@ -10,10 +10,11 @@ this payment against income for credit approval. Under SAC it is the
 first_payment(
   price,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
@@ -31,11 +32,16 @@ first_payment(
   Annual interest rate in decimal form (e.g. `0.10`). These fixed-rate
   calculations do not adjust the balance for TR or IPCA.
 
+- ...:
+
+  Must be empty. The arguments after `...` must be named.
+
 - ltv:
 
-  Loan-to-value ratio, in (0, 1\]. `NULL` (default) uses
-  [`default_ltv()`](https://viniciusoike.github.io/morar/reference/default_ltv.md)
-  for the chosen `method`.
+  Loan-to-value ratio: the share of the price that the loan finances, in
+  (0, 1\]. Default `0.8` for every `method`. Lenders may set a lower
+  limit for some methods; see
+  [`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md).
 
 - n:
 

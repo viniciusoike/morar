@@ -1,13 +1,13 @@
-# Default loan-to-value ratio by amortization method
+# Caixa loan-to-value limit by amortization method
 
 Caixa SBPE convention checked in September 2026: 80% for SAC and 70% for
-Price. The mixed method uses the Price limit. Pass `ltv` explicitly for
-another product or lender.
+Price. The mixed method uses the Price limit. The other functions do not
+apply these limits on their own; pass the result as `ltv` to use them.
 
 ## Usage
 
 ``` r
-default_ltv(method = c("sac", "price", "mixed"))
+caixa_ltv(method = "sac")
 ```
 
 ## Arguments
@@ -25,8 +25,8 @@ A number in (0, 1\].
 ## Examples
 
 ``` r
-default_ltv("sac")
+caixa_ltv("sac")
 #> [1] 0.8
-default_ltv("price")
-#> [1] 0.7
+min_income(500000, i = 0.10, ltv = caixa_ltv("price"), method = "price")
+#> [1] 9868.726
 ```

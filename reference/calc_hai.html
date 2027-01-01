@@ -59,11 +59,12 @@ qualifying income; above 100 it has room to spare.</p>
 <span>  <span class="va">price</span>,</span>
 <span>  <span class="va">income</span>,</span>
 <span>  <span class="va">i</span>,</span>
-<span>  ltv <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  ltv <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>  n <span class="op">=</span> <span class="fl">360</span>,</span>
 <span>  pti <span class="op">=</span> <span class="fl">0.3</span>,</span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sac"</span>, <span class="st">"price"</span>, <span class="st">"mixed"</span><span class="op">)</span>,</span>
-<span>  rate_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"effective"</span>, <span class="st">"nominal"</span><span class="op">)</span>,</span>
+<span>  method <span class="op">=</span> <span class="st">"sac"</span>,</span>
+<span>  rate_type <span class="op">=</span> <span class="st">"effective"</span>,</span>
 <span>  mip_rate <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  dfi_rate <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  admin_fee <span class="op">=</span> <span class="fl">0</span></span>
@@ -87,9 +88,14 @@ qualifying income; above 100 it has room to spare.</p>
 fixed-rate calculations do not adjust the balance for TR or IPCA.</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. The arguments after <code>...</code> must be named.</p></dd>
+
+
 <dt id="arg-ltv">ltv<a class="anchor" aria-label="anchor" href="#arg-ltv"></a></dt>
-<dd><p>Loan-to-value ratio, in (0, 1]. <code>NULL</code> (default) uses
-<code><a href="default_ltv.html">default_ltv()</a></code> for the chosen <code>method</code>.</p></dd>
+<dd><p>Loan-to-value ratio: the share of the price that the loan
+finances, in (0, 1]. Default <code>0.8</code> for every <code>method</code>. Lenders may set a
+lower limit for some methods; see <code><a href="caixa_ltv.html">caixa_ltv()</a></code>.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>

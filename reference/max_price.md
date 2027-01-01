@@ -1,13 +1,7 @@
-# Maximum financeable property price for a given income
+# Maximum property price for a given income
 
-Inverts
-[`min_income()`](https://viniciusoike.github.io/morar/reference/min_income.md):
-the highest property price whose first payment fits within `pti` of the
-given monthly income. When `cash` is supplied, the price must also fit
-the available down payment. The lower limit binds. The loan-to-value
-ratio stays fixed; unused cash does not reduce the loan. Purchase taxes,
-registration and other upfront costs are not included. Returns `0` when
-the income does not cover the administrative fee.
+The highest property price whose first payment fits within `pti` of the
+given monthly income.
 
 ## Usage
 
@@ -15,11 +9,12 @@ the income does not cover the administrative fee.
 max_price(
   income,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0,
@@ -38,11 +33,17 @@ max_price(
   Annual interest rate in decimal form (e.g. `0.10`). These fixed-rate
   calculations do not adjust the balance for TR or IPCA.
 
+- ...:
+
+  Must be empty. The arguments after `...` must be named.
+
 - ltv:
 
-  Loan-to-value ratio, in (0, 1\]. `NULL` (default) uses
-  [`default_ltv()`](https://viniciusoike.github.io/morar/reference/default_ltv.md)
-  for the chosen `method`.
+  Loan-to-value ratio, in (0, 1\]. The share of the price that the loan
+  finances, or the largest share allowed when `cash` is given. Default
+  `0.8` for every `method`. Lenders may set a lower limit for some
+  methods; see
+  [`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md).
 
 - n:
 
@@ -80,18 +81,37 @@ max_price(
 
 - cash:
 
-  Cash available for the down payment, in reais. `NULL` (default)
-  applies no cash constraint. Vectorized; may be zero.
+  Cash available for the purchase, in reais. `NULL` (default) assumes
+  the household has the down payment that `ltv` requires. Vectorized;
+  may be zero.
 
 ## Value
 
 Numeric vector of maximum property prices.
+
+## Details
+
+Without `cash`, the loan finances exactly `ltv` of the price and the
+household is assumed to have the down payment. This inverts
+[`min_income()`](https://viniciusoike.github.io/morar/reference/min_income.md).
+The result is `0` when the income does not cover the administrative fee.
+
+With `cash`, the household puts all of it into the purchase and borrows
+the rest, up to `ltv` of the price. Cash can therefore raise the price
+above the result without `cash`, or lower it when the down payment is
+too small. The price is never below `cash`, because the household can
+buy without a loan. Purchase taxes, registration and other upfront costs
+are not included, so subtract them from `cash` first.
 
 ## Examples
 
 ``` r
 max_price(10000, i = 0.10)
 #> [1] 348775
+
+# Put savings of R$ 90,000 into the purchase
+max_price(10000, i = 0.10, cash = 90000)
+#> [1] 369020
 
 # Over an income distribution
 max_price(c(3000, 6000, 12000), i = c(0.05, 0.07, 0.10))

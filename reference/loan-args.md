@@ -4,6 +4,10 @@ Shared loan arguments
 
 ## Arguments
 
+- ...:
+
+  Must be empty. The arguments after `...` must be named.
+
 - i:
 
   Annual interest rate in decimal form (e.g. `0.10`). These fixed-rate
@@ -11,9 +15,10 @@ Shared loan arguments
 
 - ltv:
 
-  Loan-to-value ratio, in (0, 1\]. `NULL` (default) uses
-  [`default_ltv()`](https://viniciusoike.github.io/morar/reference/default_ltv.md)
-  for the chosen `method`.
+  Loan-to-value ratio: the share of the price that the loan finances, in
+  (0, 1\]. Default `0.8` for every `method`. Lenders may set a lower
+  limit for some methods; see
+  [`caixa_ltv()`](https://viniciusoike.github.io/morar/reference/caixa_ltv.md).
 
 - n:
 

@@ -52,14 +52,19 @@
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
+<dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Must be empty. The arguments after <code>...</code> must be named.</p></dd>
+
+
+<dt id="arg-i">i<a class="anchor" aria-label="anchor" href="#arg-i"></a></dt>
 <dd><p>Annual interest rate in decimal form (e.g. <code>0.10</code>). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.</p></dd>
 
 
 <dt id="arg-ltv">ltv<a class="anchor" aria-label="anchor" href="#arg-ltv"></a></dt>
-<dd><p>Loan-to-value ratio, in (0, 1]. <code>NULL</code> (default) uses
-<code><a href="default_ltv.html">default_ltv()</a></code> for the chosen <code>method</code>.</p></dd>
+<dd><p>Loan-to-value ratio: the share of the price that the loan
+finances, in (0, 1]. Default <code>0.8</code> for every <code>method</code>. Lenders may set a
+lower limit for some methods; see <code><a href="caixa_ltv.html">caixa_ltv()</a></code>.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>

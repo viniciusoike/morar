@@ -45,7 +45,21 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="morar-030">morar 0.3.0<a class="anchor" aria-label="anchor" href="#morar-030"></a></h2>
 <ul><li>Added a vignette, <code><a href="../articles/morar.html">vignette("morar")</a></code>, that works through one purchase from required income to affordability indices.</li>
-<li>Added an optional down-payment cash limit to <code><a href="../reference/max_price.html">max_price()</a></code> and <code><a href="../reference/max_loan.html">max_loan()</a></code>.</li>
+<li>Added an optional <code>cash</code> argument to <code><a href="../reference/max_price.html">max_price()</a></code> and <code><a href="../reference/max_loan.html">max_loan()</a></code>. The household puts all of it into the purchase and borrows the rest, up to <code>ltv</code> of the price.</li>
+<li>Changed the default <code>ltv</code> to 0.8 for every method.</li>
+<li>Renamed <code>default_ltv()</code> to <code><a href="../reference/caixa_ltv.html">caixa_ltv()</a></code>. It still returns the Caixa SBPE limits, which now apply only when passed as <code>ltv</code>.</li>
+<li>Changed <code>method</code> and <code>rate_type</code> to accept only a single string. The defaults are still <code>"sac"</code> and <code>"effective"</code>.</li>
+<li>Required names for the optional arguments of every function that takes loan terms, such as <code>min_income(500000, 0.10, ltv = 0.7)</code>.</li>
+<li>Removed the old <code>payment</code> column of <code><a href="../reference/amortization_table.html">amortization_table()</a></code>, which held interest plus principal only.</li>
+<li>Renamed the <code>total_payment</code> column of <code><a href="../reference/amortization_table.html">amortization_table()</a></code> to <code>payment</code>. It includes insurance and fees.</li>
+<li>Renamed the <code>term</code> column of <code><a href="../reference/loan_summary.html">loan_summary()</a></code> to <code>n</code>.</li>
+<li>Removed <code>payment_factor()</code>. Use <code><a href="../reference/first_payment.html">first_payment()</a></code> instead.</li>
+<li>Fixed error messages that named a function the user did not call or an argument the user did not type.</li>
+<li>Added the “Impossibly unaffordable” category to <code><a href="../reference/pir_category.html">pir_category()</a></code>, for ratios of 9.0 and over. Ratios are now rounded to one decimal before they are classified.</li>
+<li>Fixed <code><a href="../reference/amortization_table.html">amortization_table()</a></code> schedules that did not repay the loan at annual rates of 100% or more.</li>
+<li>Fixed Price and mixed results at rates very close to zero.</li>
+<li>Rejected matrices as numeric arguments.</li>
+<li>Fixed <code><a href="../reference/loan_summary.html">loan_summary()</a></code> showing tiny nonzero <code>charges</code> for loans without insurance or fees.</li>
 <li>Clarified that affordability estimates use a fixed-rate, first-payment model and do not determine bank approval or model balance indexation.</li>
 <li>Rejected non-finite numeric inputs and missing scalar schedule inputs with explicit errors.</li>
 <li>Fixed printing part of an <code><a href="../reference/amortization_table.html">amortization_table()</a></code> schedule, which failed when columns were dropped and showed wrong totals when rows were dropped. The loan summary now appears only above a complete, unchanged schedule.</li>
@@ -55,7 +69,7 @@
 <ul><li>Renamed <code>renda_minima()</code>, <code>inc_to_price()</code>, <code>emprestimo_max()</code> and <code>parcela_minima()</code> to <code><a href="../reference/min_income.html">min_income()</a></code>, <code><a href="../reference/max_price.html">max_price()</a></code>, <code><a href="../reference/max_loan.html">max_loan()</a></code> and <code><a href="../reference/first_payment.html">first_payment()</a></code>.</li>
 <li>Renamed arguments and output columns to English: <code>p</code> to <code>price</code>, <code>renda</code> to <code>income</code>, <code>comp</code> to <code>pti</code>, and <code>method = "misto"</code> to <code>"mixed"</code>.</li>
 <li>Added <code>mip_rate</code>, <code>dfi_rate</code> and <code>admin_fee</code> to every affordability function. <code><a href="../reference/amortization_table.html">amortization_table()</a></code> gains <code>charges</code> and <code>total_payment</code> columns.</li>
-<li>Added <code><a href="../reference/default_ltv.html">default_ltv()</a></code>. <code>ltv</code> now defaults to the Caixa SBPE limit for the chosen method.</li>
+<li>Added <code>default_ltv()</code>. <code>ltv</code> now defaults to the Caixa SBPE limit for the chosen method.</li>
 <li>Added <code>annual_factor</code> to <code><a href="../reference/calc_pir.html">calc_pir()</a></code>.</li>
 <li>Fixed <code><a href="../reference/min_income.html">min_income()</a></code> and <code><a href="../reference/calc_hai.html">calc_hai()</a></code> silently recycling <code>comp</code> with base R rules.</li>
 <li>Fixed <code><a href="../reference/loan_summary.html">loan_summary()</a></code> accepting <code>comp</code> outside (0, 1].</li>

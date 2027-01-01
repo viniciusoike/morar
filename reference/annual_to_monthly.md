@@ -8,7 +8,7 @@ monthly rate used in amortization formulas.
 ## Usage
 
 ``` r
-annual_to_monthly(i, rate_type = c("effective", "nominal"))
+annual_to_monthly(i, rate_type = "effective")
 ```
 
 ## Arguments

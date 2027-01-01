@@ -3,7 +3,7 @@ pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   morar: morar.html
-last_built: 2027-01-01T04:32Z
+last_built: 2027-01-01T05:39Z
 urls:
   reference: https://viniciusoike.github.io/morar/reference
   article: https://viniciusoike.github.io/morar/articles
