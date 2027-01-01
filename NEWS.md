@@ -2,7 +2,18 @@
 
 * Added a vignette, `vignette("morar")`, that works through one purchase from
   required income to affordability indices.
-* Added an optional down-payment cash limit to `max_price()` and `max_loan()`.
+* Added an optional `cash` argument to `max_price()` and `max_loan()`. The
+  household puts all of it into the purchase and borrows the rest, up to `ltv`
+  of the price.
+* Changed the default `ltv` to 0.8 for every method. `default_ltv()` still
+  returns the Caixa SBPE limits, which now apply only when passed as `ltv`.
+* Added the "Impossibly unaffordable" category to `pir_category()`, for ratios
+  of 9.0 and over. Ratios are now rounded to one decimal before they are
+  classified.
+* Fixed `amortization_table()` schedules that did not repay the loan at annual
+  rates of 100% or more.
+* Fixed `loan_summary()` showing tiny nonzero `charges` for loans without
+  insurance or fees.
 * Clarified that affordability estimates use a fixed-rate, first-payment
   model and do not determine bank approval or model balance indexation.
 * Rejected non-finite numeric inputs and missing scalar schedule inputs with
