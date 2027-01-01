@@ -7,10 +7,11 @@
 amortization_table(
   price,
   i,
+  ...,
   ltv = 0.8,
   n = 360,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
@@ -21,6 +22,8 @@ amortization_table(
 
 \item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.}
+
+\item{...}{Must be empty. The arguments after \code{...} must be named.}
 
 \item{ltv}{Loan-to-value ratio: the share of the price that the loan
 finances, in (0, 1]. Default \code{0.8} for every \code{method}. Lenders may set a
@@ -45,10 +48,10 @@ the property price. Default \code{0}.}
 }
 \value{
 A tibble of class \code{morar_schedule} with one row per month and
-columns \code{period}, \code{balance_start}, \code{interest}, \code{principal}, \code{payment}
-(interest plus principal), \code{charges} (MIP, DFI and the administrative
-fee), \code{total_payment} and \code{balance_end}. Loan parameters and totals are
-stored in the \code{loan} attribute.
+columns \code{period}, \code{balance_start}, \code{interest}, \code{principal}, \code{charges}
+(MIP, DFI and the administrative fee), \code{payment} (interest, principal and
+charges) and \code{balance_end}. Loan parameters and totals are stored in the
+\code{loan} attribute.
 }
 \description{
 Month-by-month schedule for a single loan under SAC, Price or mixed

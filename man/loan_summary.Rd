@@ -7,11 +7,12 @@
 loan_summary(
   price,
   i,
+  ...,
   ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
@@ -22,6 +23,8 @@ loan_summary(
 
 \item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.}
+
+\item{...}{Must be empty. The arguments after \code{...} must be named.}
 
 \item{ltv}{Loan-to-value ratio: the share of the price that the loan
 finances, in (0, 1]. Default \code{0.8} for every \code{method}. Lenders may set a
@@ -50,7 +53,7 @@ the property price. Default \code{0}.}
 \value{
 A tibble with one row per property and columns \code{price},
 \code{down_payment}, \code{loan}, \code{charges} (first-month insurance and fees),
-\code{first_payment}, \code{min_income}, \code{rate_monthly}, \code{term} and \code{method}.
+\code{first_payment}, \code{min_income}, \code{rate_monthly}, \code{n} and \code{method}.
 }
 \description{
 All affordability components for one or more properties, as a tibble.

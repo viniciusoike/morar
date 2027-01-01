@@ -7,11 +7,12 @@
 max_loan(
   income,
   i,
+  ...,
   ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0,
@@ -23,6 +24,8 @@ max_loan(
 
 \item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.}
+
+\item{...}{Must be empty. The arguments after \code{...} must be named.}
 
 \item{ltv}{Loan-to-value ratio, in (0, 1]. The share of the price that the
 loan finances, or the largest share allowed when \code{cash} is given. Default

@@ -4,6 +4,8 @@
 \alias{loan-args}
 \title{Shared loan arguments}
 \arguments{
+\item{...}{Must be empty. The arguments after \code{...} must be named.}
+
 \item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.}
 

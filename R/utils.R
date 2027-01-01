@@ -15,15 +15,18 @@
 #' @examples
 #' annual_to_monthly(0.10)
 #' annual_to_monthly(0.10, rate_type = "nominal")
-annual_to_monthly <- function(i, rate_type = c("effective", "nominal")) {
-  rate_type <- rlang::arg_match(rate_type)
+annual_to_monthly <- function(i, rate_type = "effective") {
+  rate_type <- check_choice(rate_type, c("effective", "nominal"))
   check_rate(i)
-  if (rate_type == "effective") (1 + i)^(1 / 12) - 1 else i / 12
+  if (rate_type == "effective") {
+    return((1 + i)^(1 / 12) - 1)
+  }
+  return(i / 12)
 }
 
 # Validation helpers -----------------------------------------------------------
-# All checks are vectorized: they fail if *any* element is invalid and report
-# the offending positions. NAs pass through and propagate to the output.
+# The numeric checks are vectorized: they fail if *any* element is invalid and
+# report the offending positions. NAs pass through and propagate to the output.
 
 check_rate <- function(
   i,
@@ -129,4 +132,21 @@ check_numeric <- function(x, arg, call) {
     )
   }
   invisible(x)
+}
+
+# Accepts one string only, so a vector of choices never stands for its first
+# value, as it does in rlang::arg_match().
+check_choice <- function(
+  x,
+  choices,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (!rlang::is_string(x)) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a single string, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
+  return(rlang::arg_match0(x, choices, arg_nm = arg, error_call = call))
 }

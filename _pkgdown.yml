@@ -49,7 +49,6 @@ reference:
   - title: Amortization
     contents:
       - amortization_table
-      - payment_factor
       - annual_to_monthly
 
   - title: Indices

@@ -94,7 +94,7 @@ min_income(
 ``` r
 loan_summary(c(300000, 500000, 800000), i = 0.11, method = "price")
 #> # A tibble: 3 × 9
-#>    price down_payment   loan charges first_payment min_income rate_monthly  term
+#>    price down_payment   loan charges first_payment min_income rate_monthly     n
 #>    <dbl>        <dbl>  <dbl>   <dbl>         <dbl>      <dbl>        <dbl> <dbl>
 #> 1 300000        60000 240000       0         2192.      7307.      0.00873   360
 #> 2 500000       100000 400000       0         3653.     12178.      0.00873   360
@@ -110,21 +110,20 @@ loan_summary(c(300000, 500000, 800000), i = 0.11, method = "price")
 amortization_table(500000, i = 0.11, n = 420, admin_fee = 25)
 #> SAC schedule: R$ 400.000,00 over 420 months at 11% a.a. (effective)
 #> First payment R$ 4.471,22 | last R$ 985,70 | total interest R$ 735.452,80
-#> # A tibble: 420 × 8
-#>    period balance_start interest principal payment charges total_payment
-#>     <int>         <dbl>    <dbl>     <dbl>   <dbl>   <dbl>         <dbl>
-#>  1      1       400000     3494.      952.   4446.      25         4471.
-#>  2      2       399048.    3486.      952.   4438.      25         4463.
-#>  3      3       398095.    3477.      952.   4430.      25         4455.
-#>  4      4       397143.    3469.      952.   4421.      25         4446.
-#>  5      5       396190.    3461.      952.   4413.      25         4438.
-#>  6      6       395238.    3452.      952.   4405.      25         4430.
-#>  7      7       394286.    3444.      952.   4396.      25         4421.
-#>  8      8       393333.    3436.      952.   4388.      25         4413.
-#>  9      9       392381.    3427.      952.   4380.      25         4405.
-#> 10     10       391429.    3419.      952.   4371.      25         4396.
+#> # A tibble: 420 × 7
+#>    period balance_start interest principal charges payment balance_end
+#>     <int>         <dbl>    <dbl>     <dbl>   <dbl>   <dbl>       <dbl>
+#>  1      1       400000     3494.      952.      25   4471.     399048.
+#>  2      2       399048.    3486.      952.      25   4463.     398095.
+#>  3      3       398095.    3477.      952.      25   4455.     397143.
+#>  4      4       397143.    3469.      952.      25   4446.     396190.
+#>  5      5       396190.    3461.      952.      25   4438.     395238.
+#>  6      6       395238.    3452.      952.      25   4430.     394286.
+#>  7      7       394286.    3444.      952.      25   4421.     393333.
+#>  8      8       393333.    3436.      952.      25   4413.     392381.
+#>  9      9       392381.    3427.      952.      25   4405.     391429.
+#> 10     10       391429.    3419.      952.      25   4396.     390476.
 #> # ℹ 410 more rows
-#> # ℹ 1 more variable: balance_end <dbl>
 ```
 
 ## Affordability indices

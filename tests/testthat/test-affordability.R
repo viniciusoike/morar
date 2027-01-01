@@ -201,8 +201,8 @@ test_that("NA inputs propagate instead of erroring", {
 })
 
 test_that("invalid terms and shares are rejected", {
-  expect_error(payment_factor(0.01, n = Inf), "whole number")
-  expect_error(payment_factor(0.01, n = 0), "whole number")
+  expect_error(first_payment(3e5, i = 0.1, n = Inf), "whole number")
+  expect_error(first_payment(3e5, i = 0.1, n = 0), "whole number")
   expect_error(loan_summary(3e5, i = 0.1, pti = 0), "pti")
   expect_error(loan_summary(3e5, i = 0.1, pti = 2), "pti")
   expect_error(min_income(Inf, i = 0.1), "price")
@@ -214,6 +214,22 @@ test_that("invalid terms and shares are rejected", {
 test_that("loan_summary is internally consistent", {
   s <- loan_summary(c(300000, 500000), i = 0.10, pti = 0.3, admin_fee = 25)
   expect_s3_class(s, "tbl_df")
+  expect_named(
+    s,
+    c(
+      "price",
+      "down_payment",
+      "loan",
+      "charges",
+      "first_payment",
+      "min_income",
+      "rate_monthly",
+      "n",
+      "method"
+    )
+  )
+  expect_equal(s$n, c(360, 360))
+  expect_equal(s$rate_monthly, rep(annual_to_monthly(0.10), 2))
   expect_equal(s$down_payment + s$loan, s$price)
   expect_equal(s$min_income * 0.3, s$first_payment)
   expect_equal(s$first_payment, first_payment(s$price, i = 0.1, admin_fee = 25))

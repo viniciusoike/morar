@@ -19,30 +19,35 @@ calc_hai <- function(
   price,
   income,
   i,
+  ...,
   ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
 ) {
+  rlang::check_dots_empty()
+  check_positive(price)
   check_positive(income)
-  qualifying <- min_income(
-    price,
+  check_unit_interval(pti)
+  terms <- loan_terms(
+    price = price,
+    income = income,
+    pti = pti,
     i = i,
     ltv = ltv,
     n = n,
-    pti = pti,
     method = method,
     rate_type = rate_type,
     mip_rate = mip_rate,
     dfi_rate = dfi_rate,
     admin_fee = admin_fee
   )
-  args <- vctrs::vec_recycle_common(income = income, qualifying = qualifying)
-  100 * args$income / args$qualifying
+  qualifying <- (terms$price * terms$coef + terms$admin_fee) / terms$pti
+  return(100 * terms$income / qualifying)
 }
 
 #' Price-to-income ratio (PIR)
@@ -70,7 +75,7 @@ calc_pir <- function(price, income, annual_factor = 12) {
     income = income,
     annual_factor = annual_factor
   )
-  args$price / (args$annual_factor * args$income)
+  return(args$price / (args$annual_factor * args$income))
 }
 
 #' Classify price-to-income ratios
@@ -96,7 +101,7 @@ calc_pir <- function(price, income, annual_factor = 12) {
 #' pir_category(c(2.5, 3.5, 4.5, 8, 12))
 pir_category <- function(pir) {
   check_numeric(pir, arg = "pir", call = rlang::current_env())
-  cut(
+  return(cut(
     round(pir, 1),
     breaks = c(-Inf, 3, 4, 5, 8.9, Inf),
     labels = c(
@@ -108,5 +113,5 @@ pir_category <- function(pir) {
     ),
     right = TRUE,
     ordered_result = TRUE
-  )
+  ))
 }

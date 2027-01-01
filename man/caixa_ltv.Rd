@@ -4,7 +4,7 @@
 \alias{caixa_ltv}
 \title{Caixa loan-to-value limit by amortization method}
 \usage{
-caixa_ltv(method = c("sac", "price", "mixed"))
+caixa_ltv(method = "sac")
 }
 \arguments{
 \item{method}{Amortization method: \code{"sac"} (constant amortization, default),

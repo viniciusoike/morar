@@ -8,6 +8,18 @@
 * Changed the default `ltv` to 0.8 for every method.
 * Renamed `default_ltv()` to `caixa_ltv()`. It still returns the Caixa SBPE
   limits, which now apply only when passed as `ltv`.
+* Changed `method` and `rate_type` to accept only a single string. The defaults
+  are still `"sac"` and `"effective"`.
+* Required names for the optional arguments of every function that takes loan
+  terms, such as `min_income(500000, 0.10, ltv = 0.7)`.
+* Removed the old `payment` column of `amortization_table()`, which held interest
+  plus principal only.
+* Renamed the `total_payment` column of `amortization_table()` to `payment`. It
+  includes insurance and fees.
+* Renamed the `term` column of `loan_summary()` to `n`.
+* Removed `payment_factor()`. Use `first_payment()` instead.
+* Fixed error messages that named a function the user did not call or an
+  argument the user did not type.
 * Added the "Impossibly unaffordable" category to `pir_category()`, for ratios
   of 9.0 and over. Ratios are now rounded to one decimal before they are
   classified.

@@ -7,10 +7,10 @@
 #' @inheritParams loan-args
 #'
 #' @return A tibble of class `morar_schedule` with one row per month and
-#'   columns `period`, `balance_start`, `interest`, `principal`, `payment`
-#'   (interest plus principal), `charges` (MIP, DFI and the administrative
-#'   fee), `total_payment` and `balance_end`. Loan parameters and totals are
-#'   stored in the `loan` attribute.
+#'   columns `period`, `balance_start`, `interest`, `principal`, `charges`
+#'   (MIP, DFI and the administrative fee), `payment` (interest, principal and
+#'   charges) and `balance_end`. Loan parameters and totals are stored in the
+#'   `loan` attribute.
 #' @export
 #' @examples
 #' sched <- amortization_table(500000, i = 0.10)
@@ -23,16 +23,16 @@
 amortization_table <- function(
   price,
   i,
+  ...,
   ltv = 0.8,
   n = 360,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
 ) {
-  method <- rlang::arg_match(method)
-  rate_type <- rlang::arg_match(rate_type)
+  rlang::check_dots_empty()
   scalars <- list(
     price = price,
     i = i,
@@ -42,27 +42,34 @@ amortization_table <- function(
     dfi_rate = dfi_rate,
     admin_fee = admin_fee
   )
-  if (any(lengths(scalars) != 1)) {
+  not_scalar <- names(scalars)[lengths(scalars) != 1]
+  if (length(not_scalar) > 0) {
     cli::cli_abort(
       c(
         "{.fn amortization_table} builds one schedule at a time.",
-        "i" = "All numeric arguments must be scalars.",
+        "x" = "{.arg {not_scalar}} must have length 1.",
         ">" = "Use {.fn loan_summary} for many loans at once."
       )
     )
   }
   check_positive(price)
-  check_unit_interval(ltv)
-  check_term(n)
-  check_non_negative(mip_rate)
-  check_non_negative(dfi_rate)
-  check_non_negative(admin_fee)
+  terms <- loan_terms(
+    price = price,
+    i = i,
+    ltv = ltv,
+    n = n,
+    method = method,
+    rate_type = rate_type,
+    mip_rate = mip_rate,
+    dfi_rate = dfi_rate,
+    admin_fee = admin_fee
+  )
   missing <- names(scalars)[vapply(scalars, anyNA, logical(1))]
   if (length(missing) > 0) {
     cli::cli_abort("{.arg {missing[[1]]}} must not be missing in a schedule.")
   }
 
-  r <- annual_to_monthly(i, rate_type)
+  r <- terms$rate_m
   d0 <- price * ltv
   t <- seq_len(n)
 
@@ -96,7 +103,6 @@ amortization_table <- function(
   )
   balance_end <- c(balance_start[-1], 0)
   interest <- r * balance_start
-  payment <- interest + principal
   charges <- mip_rate * balance_start + dfi_rate * price + admin_fee
 
   out <- tibble::tibble(
@@ -104,9 +110,8 @@ amortization_table <- function(
     balance_start = balance_start,
     interest = interest,
     principal = principal,
-    payment = payment,
     charges = charges,
-    total_payment = payment + charges,
+    payment = interest + principal + charges,
     balance_end = balance_end
   )
   attr(out, "loan") <- list(
@@ -119,10 +124,10 @@ amortization_table <- function(
     method = method,
     rate_type = rate_type,
     total_interest = sum(out$interest),
-    total_paid = sum(out$total_payment)
+    total_paid = sum(out$payment)
   )
   class(out) <- c("morar_schedule", class(out))
-  out
+  return(out)
 }
 
 #' @export
@@ -139,7 +144,7 @@ print.morar_schedule <- function(x, ...) {
 # loan's totals. The tolerance allows for amounts rounded to cents.
 is_full_schedule <- function(x) {
   loan <- attr(x, "loan")
-  if (!all(c("period", "interest", "total_payment") %in% names(x))) {
+  if (!all(c("period", "interest", "payment") %in% names(x))) {
     return(FALSE)
   }
   same_total <- function(amount, total) {
@@ -148,7 +153,7 @@ is_full_schedule <- function(x) {
   return(
     identical(x$period, seq_len(loan$n)) &&
       same_total(x$interest, loan$total_interest) &&
-      same_total(x$total_payment, loan$total_paid)
+      same_total(x$payment, loan$total_paid)
   )
 }
 
@@ -169,8 +174,8 @@ print_loan_summary <- function(x) {
     "{round(100 * info$i, 2)}% a.a. ({info$rate_type})"
   )
   cli::cli_text(
-    "First payment R$ {fmt(x$total_payment[1])} | ",
-    "last R$ {fmt(x$total_payment[nrow(x)])} | ",
+    "First payment R$ {fmt(x$payment[1])} | ",
+    "last R$ {fmt(x$payment[nrow(x)])} | ",
     "total interest R$ {fmt(sum(x$interest))}"
   )
   return(invisible(x))
