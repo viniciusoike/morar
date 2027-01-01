@@ -7,6 +7,9 @@
   model and do not determine bank approval or model balance indexation.
 * Rejected non-finite numeric inputs and missing scalar schedule inputs with
   explicit errors.
+* Fixed printing part of an `amortization_table()` schedule, which failed when
+  columns were dropped and showed wrong totals when rows were dropped. The loan
+  summary now appears only above a complete, unchanged schedule.
 
 # morar 0.2.0
 

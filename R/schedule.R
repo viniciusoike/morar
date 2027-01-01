@@ -9,8 +9,8 @@
 #' @return A tibble of class `morar_schedule` with one row per month and
 #'   columns `period`, `balance_start`, `interest`, `principal`, `payment`
 #'   (interest plus principal), `charges` (MIP, DFI and the administrative
-#'   fee), `total_payment` and `balance_end`. Loan parameters are stored in
-#'   the `loan` attribute.
+#'   fee), `total_payment` and `balance_end`. Loan parameters and totals are
+#'   stored in the `loan` attribute.
 #' @export
 #' @examples
 #' sched <- amortization_table(500000, i = 0.10)
@@ -114,7 +114,9 @@ amortization_table <- function(
     n = n,
     ltv = ltv,
     method = method,
-    rate_type = rate_type
+    rate_type = rate_type,
+    total_interest = sum(out$interest),
+    total_paid = sum(out$total_payment)
   )
   class(out) <- c("morar_schedule", class(out))
   out
@@ -122,6 +124,32 @@ amortization_table <- function(
 
 #' @export
 print.morar_schedule <- function(x, ...) {
+  if (is_full_schedule(x)) {
+    print_loan_summary(x)
+  }
+  NextMethod()
+  return(invisible(x))
+}
+
+# Subsetting and editing keep the class and the `loan` attribute, so check that
+# every month is still there, in order, and that the amounts add up to the
+# loan's totals. The tolerance allows for amounts rounded to cents.
+is_full_schedule <- function(x) {
+  loan <- attr(x, "loan")
+  if (!all(c("period", "interest", "total_payment") %in% names(x))) {
+    return(FALSE)
+  }
+  same_total <- function(amount, total) {
+    return(isTRUE(all.equal(sum(amount), total, tolerance = 1e-6)))
+  }
+  return(
+    identical(x$period, seq_len(loan$n)) &&
+      same_total(x$interest, loan$total_interest) &&
+      same_total(x$total_payment, loan$total_paid)
+  )
+}
+
+print_loan_summary <- function(x) {
   info <- attr(x, "loan")
   fmt <- function(v) {
     format(
@@ -142,6 +170,5 @@ print.morar_schedule <- function(x, ...) {
     "last R$ {fmt(x$total_payment[nrow(x)])} | ",
     "total interest R$ {fmt(sum(x$interest))}"
   )
-  NextMethod()
-  invisible(x)
+  return(invisible(x))
 }

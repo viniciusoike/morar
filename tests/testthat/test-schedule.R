@@ -70,7 +70,47 @@ test_that("amortization_table rejects missing scalar inputs", {
   expect_error(amortization_table(500000, i = NA), "missing")
 })
 
-test_that("print method works", {
+test_that("printing changed amounts does not summarize them as the loan", {
   s <- amortization_table(500000, i = 0.10)
-  expect_output(print(s), "period")
+  other <- amortization_table(500000, i = 0.12)
+  spliced <- rbind(s[1:180, ], other[181:360, ])
+  deflated <- s
+  deflated$total_payment <- s$total_payment / 1.004^s$period
+
+  expect_no_message(expect_output(print(spliced), "A tibble"))
+  expect_no_message(expect_output(print(deflated), "A tibble"))
+})
+
+test_that("rounding to cents keeps the loan summary", {
+  s <- amortization_table(500000, i = 0.10)
+  s$interest <- round(s$interest, 2)
+  s$total_payment <- round(s$total_payment, 2)
+  expect_output(
+    expect_message(expect_message(print(s), "360 months"), "total interest")
+  )
+})
+
+test_that("printing a full schedule shows the loan summary", {
+  s <- amortization_table(500000, i = 0.10)
+  expect_output(
+    expect_message(expect_message(print(s), "360 months"), "total interest"),
+    "period"
+  )
+})
+
+test_that("printing part of a schedule shows the rows without a summary", {
+  s <- amortization_table(500000, i = 0.10)
+  partial <- list(
+    s[, c("period", "payment")],
+    s[, c("period", "payment", "total_payment")],
+    s[, "interest"],
+    head(s, 3),
+    s[0, ],
+    s[rev(seq_len(nrow(s))), ]
+  )
+  for (x in partial) {
+    expect_no_warning(
+      expect_no_message(expect_output(print(x), "A tibble"))
+    )
+  }
 })
