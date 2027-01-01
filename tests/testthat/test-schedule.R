@@ -8,6 +8,21 @@ test_that("schedules fully repay the loan for every method", {
   }
 })
 
+test_that("schedules repay the loan at very high and zero rates", {
+  for (m in c("sac", "price", "mixed")) {
+    for (i in c(0, 1, 2, 5)) {
+      s <- amortization_table(500000, i = i, n = 420, method = m)
+      expect_equal(s$balance_end[420], 0)
+      expect_equal(sum(s$principal), 400000)
+      expect_equal(s$balance_start - s$principal, s$balance_end)
+      expect_equal(
+        s$total_payment[1],
+        first_payment(500000, i = i, n = 420, method = m)
+      )
+    }
+  }
+})
+
 test_that("SAC has constant principal, Price has constant payment", {
   sac <- amortization_table(500000, i = 0.10, ltv = 0.7, method = "sac")
   price <- amortization_table(500000, i = 0.10, ltv = 0.7, method = "price")

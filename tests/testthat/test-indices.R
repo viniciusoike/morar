@@ -15,7 +15,7 @@ test_that("PIR annualizes monthly income with annual_factor", {
 })
 
 test_that("PIR categories follow Demographia thresholds", {
-  cats <- pir_category(c(2.5, 3, 3.5, 4.5, 8, NA))
+  cats <- pir_category(c(2.5, 3, 3.5, 4.5, 8.9, 9, 14, NA))
   expect_equal(
     as.character(cats),
     c(
@@ -24,8 +24,22 @@ test_that("PIR categories follow Demographia thresholds", {
       "Moderately unaffordable",
       "Seriously unaffordable",
       "Severely unaffordable",
+      "Impossibly unaffordable",
+      "Impossibly unaffordable",
       NA
     )
   )
   expect_true(is.ordered(cats))
+})
+
+test_that("PIR is rounded to one decimal before it is classified", {
+  expect_equal(
+    as.character(pir_category(c(3.04, 3.06, 8.94, 8.96))),
+    c(
+      "Affordable",
+      "Moderately unaffordable",
+      "Severely unaffordable",
+      "Impossibly unaffordable"
+    )
+  )
 })

@@ -23,7 +23,7 @@
 amortization_table <- function(
   price,
   i,
-  ltv = NULL,
+  ltv = 0.8,
   n = 360,
   method = c("sac", "price", "mixed"),
   rate_type = c("effective", "nominal"),
@@ -33,7 +33,6 @@ amortization_table <- function(
 ) {
   method <- rlang::arg_match(method)
   rate_type <- rlang::arg_match(rate_type)
-  ltv <- ltv %||% default_ltv(method)
   scalars <- list(
     price = price,
     i = i,
@@ -67,33 +66,37 @@ amortization_table <- function(
   d0 <- price * ltv
   t <- seq_len(n)
 
-  # SAC: balance falls linearly.
+  # SAC: constant principal, so the balance falls linearly.
+  principal_sac <- rep(d0 / n, n)
   balance_sac <- d0 * (1 - (t - 1) / n)
-  payment_sac <- d0 / n + r * balance_sac
 
-  # Price: constant payment.
-  payment_price <- rep(d0 * payment_factor(r, n, "price"), n)
-
-  payment <- switch(
-    method,
-    sac = payment_sac,
-    price = payment_price,
-    mixed = (payment_sac + payment_price) / 2
-  )
-
-  # The balance recursion is linear in the payment stream, so one pass works
-  # for every method, including mixed.
-  balance_start <- numeric(n)
-  balance <- d0
-  for (k in t) {
-    balance_start[k] <- balance
-    balance <- balance * (1 + r) - payment[k]
+  # Price: the balance is the present value of the remaining payments. Without
+  # interest it is the same as SAC.
+  if (r == 0) {
+    principal_price <- principal_sac
+    balance_price <- balance_sac
+  } else {
+    discount <- (1 + r)^-(n - t + 1)
+    principal_price <- d0 * r * discount / (1 - discount[1])
+    balance_price <- d0 * (1 - discount) / (1 - discount[1])
   }
+
+  # Mixed: the average of the two.
+  principal <- switch(
+    method,
+    sac = principal_sac,
+    price = principal_price,
+    mixed = (principal_sac + principal_price) / 2
+  )
+  balance_start <- switch(
+    method,
+    sac = balance_sac,
+    price = balance_price,
+    mixed = (balance_sac + balance_price) / 2
+  )
+  balance_end <- c(balance_start[-1], 0)
   interest <- r * balance_start
-  principal <- payment - interest
-  balance_end <- balance_start - principal
-  # Clean floating-point residue on the last balance
-  balance_end[abs(balance_end) < 1e-6 * d0] <- 0
+  payment <- interest + principal
   charges <- mip_rate * balance_start + dfi_rate * price + admin_fee
 
   out <- tibble::tibble(

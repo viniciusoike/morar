@@ -2,7 +2,7 @@
 % Please edit documentation in R/affordability.R
 \name{default_ltv}
 \alias{default_ltv}
-\title{Default loan-to-value ratio by amortization method}
+\title{Caixa loan-to-value limit by amortization method}
 \usage{
 default_ltv(method = c("sac", "price", "mixed"))
 }
@@ -16,10 +16,10 @@ A number in (0, 1].
 }
 \description{
 Caixa SBPE convention checked in September 2026: 80\% for SAC and 70\% for
-Price. The mixed method uses the Price limit. Pass \code{ltv} explicitly for
-another product or lender.
+Price. The mixed method uses the Price limit. The other functions do not
+apply these limits on their own; pass the result as \code{ltv} to use them.
 }
 \examples{
 default_ltv("sac")
-default_ltv("price")
+min_income(500000, i = 0.10, ltv = default_ltv("price"), method = "price")
 }

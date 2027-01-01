@@ -2,8 +2,9 @@
 #'
 #' @param i Annual interest rate in decimal form (e.g. `0.10`). These
 #'   fixed-rate calculations do not adjust the balance for TR or IPCA.
-#' @param ltv Loan-to-value ratio, in (0, 1]. `NULL` (default) uses
-#'   [default_ltv()] for the chosen `method`.
+#' @param ltv Loan-to-value ratio: the share of the price that the loan
+#'   finances, in (0, 1]. Default `0.8` for every `method`. Lenders may set a
+#'   lower limit for some methods; see [default_ltv()].
 #' @param n Loan term in months. Default `360` (30 years).
 #' @param pti Maximum payment-to-income ratio: the share of monthly income
 #'   the first payment may take, in (0, 1]. Default `0.3`.
@@ -33,11 +34,11 @@
 #' @keywords internal
 NULL
 
-#' Default loan-to-value ratio by amortization method
+#' Caixa loan-to-value limit by amortization method
 #'
 #' Caixa SBPE convention checked in September 2026: 80% for SAC and 70% for
-#' Price. The mixed method uses the Price limit. Pass `ltv` explicitly for
-#' another product or lender.
+#' Price. The mixed method uses the Price limit. The other functions do not
+#' apply these limits on their own; pass the result as `ltv` to use them.
 #'
 #' @inheritParams loan-args
 #'
@@ -45,7 +46,7 @@ NULL
 #' @export
 #' @examples
 #' default_ltv("sac")
-#' default_ltv("price")
+#' min_income(500000, i = 0.10, ltv = default_ltv("price"), method = "price")
 default_ltv <- function(method = c("sac", "price", "mixed")) {
   method <- rlang::arg_match(method)
   ltv_defaults[[method]]
@@ -102,7 +103,7 @@ payment_factor <- function(
 first_payment <- function(
   price,
   i,
-  ltv = NULL,
+  ltv = 0.8,
   n = 360,
   method = c("sac", "price", "mixed"),
   rate_type = c("effective", "nominal"),
@@ -143,7 +144,7 @@ first_payment <- function(
 min_income <- function(
   price,
   i,
-  ltv = NULL,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
   method = c("sac", "price", "mixed"),
@@ -169,18 +170,30 @@ min_income <- function(
   (terms$price * terms$coef + terms$admin_fee) / terms$pti
 }
 
-#' Maximum financeable property price for a given income
+#' Maximum property price for a given income
 #'
-#' Inverts [min_income()]: the highest property price whose first payment
-#' fits within `pti` of the given monthly income. When `cash` is supplied,
-#' the price must also fit the available down payment. The lower limit binds.
-#' The loan-to-value ratio stays fixed; unused cash does not reduce the loan.
-#' Purchase taxes, registration and other upfront costs are not included.
-#' Returns `0` when the income does not cover the administrative fee.
+#' The highest property price whose first payment fits within `pti` of the
+#' given monthly income.
+#'
+#' Without `cash`, the loan finances exactly `ltv` of the price and the
+#' household is assumed to have the down payment. This inverts [min_income()].
+#' The result is `0` when the income does not cover the administrative fee.
+#'
+#' With `cash`, the household puts all of it into the purchase and borrows the
+#' rest, up to `ltv` of the price. Cash can therefore raise the price above the
+#' result without `cash`, or lower it when the down payment is too small. The
+#' price is never below `cash`, because the household can buy without a loan.
+#' Purchase taxes, registration and other upfront costs are not included, so
+#' subtract them from `cash` first.
 #'
 #' @param income Monthly household income. Vectorized.
-#' @param cash Cash available for the down payment, in reais. `NULL` (default)
-#'   applies no cash constraint. Vectorized; may be zero.
+#' @param cash Cash available for the purchase, in reais. `NULL` (default)
+#'   assumes the household has the down payment that `ltv` requires.
+#'   Vectorized; may be zero.
+#' @param ltv Loan-to-value ratio, in (0, 1]. The share of the price that the
+#'   loan finances, or the largest share allowed when `cash` is given. Default
+#'   `0.8` for every `method`. Lenders may set a lower limit for some methods;
+#'   see [default_ltv()].
 #' @inheritParams min_income
 #'
 #' @return Numeric vector of maximum property prices.
@@ -188,12 +201,15 @@ min_income <- function(
 #' @examples
 #' max_price(10000, i = 0.10)
 #'
+#' # Put savings of R$ 90,000 into the purchase
+#' max_price(10000, i = 0.10, cash = 90000)
+#'
 #' # Over an income distribution
 #' max_price(c(3000, 6000, 12000), i = c(0.05, 0.07, 0.10))
 max_price <- function(
   income,
   i,
-  ltv = NULL,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
   method = c("sac", "price", "mixed"),
@@ -221,27 +237,30 @@ max_price <- function(
     dfi_rate = dfi_rate,
     admin_fee = admin_fee
   )
-  income_limit <- pmax(
-    (terms$income * terms$pti - terms$admin_fee) / terms$coef,
-    0
-  )
+  budget <- terms$income * terms$pti - terms$admin_fee
   if (is.null(cash)) {
-    return(income_limit)
+    return(pmax(budget / terms$coef, 0))
   }
 
-  cash_limit <- ifelse(
+  # The loan is `price - cash`, so the first payment is
+  # `(price - cash) * loan_cost + price * dfi_rate + admin_fee`.
+  loan_cost <- terms$factor + terms$mip_rate
+  income_limit <- (budget + terms$cash * loan_cost) /
+    (loan_cost + terms$dfi_rate)
+  # An outright purchase has no loan, so no insurance or fee applies.
+  income_limit <- pmax(income_limit, terms$cash)
+  ltv_limit <- ifelse(
     terms$ltv == 1 & !is.na(terms$cash),
     Inf,
     terms$cash / (1 - terms$ltv)
   )
-  return(pmin(income_limit, cash_limit))
+  return(pmin(income_limit, ltv_limit))
 }
 
 #' Maximum loan amount for a given income
 #'
-#' The largest debt (financed amount) whose first payment fits within `pti`
-#' of income and, when `cash` is supplied, whose down payment is affordable.
-#' Equal to `max_price() * ltv`.
+#' The loan behind [max_price()]: `ltv` times the price without `cash`, or the
+#' price minus `cash` when it is given.
 #'
 #' @inheritParams max_price
 #'
@@ -252,7 +271,7 @@ max_price <- function(
 max_loan <- function(
   income,
   i,
-  ltv = NULL,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
   method = c("sac", "price", "mixed"),
@@ -262,8 +281,6 @@ max_loan <- function(
   admin_fee = 0,
   cash = NULL
 ) {
-  method <- rlang::arg_match(method)
-  ltv <- ltv %||% default_ltv(method)
   price <- max_price(
     income,
     i = i,
@@ -277,7 +294,10 @@ max_loan <- function(
     admin_fee = admin_fee,
     cash = cash
   )
-  return(price * vctrs::vec_recycle(ltv, length(price)))
+  if (is.null(cash)) {
+    return(price * vctrs::vec_recycle(ltv, length(price)))
+  }
+  return(price - cash)
 }
 
 #' Loan summary
@@ -295,7 +315,7 @@ max_loan <- function(
 loan_summary <- function(
   price,
   i,
-  ltv = NULL,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
   method = c("sac", "price", "mixed"),
@@ -319,13 +339,14 @@ loan_summary <- function(
     admin_fee = admin_fee
   )
   loan <- terms$price * terms$ltv
+  insurance <- loan * terms$mip_rate + terms$price * terms$dfi_rate
   payment <- terms$price * terms$coef + terms$admin_fee
 
   tibble::tibble(
     price = terms$price,
     down_payment = terms$price - loan,
     loan = loan,
-    charges = payment - loan * terms$factor,
+    charges = insurance + terms$admin_fee,
     first_payment = payment,
     min_income = payment / terms$pti,
     rate_monthly = terms$rate_m,
@@ -360,7 +381,6 @@ loan_terms <- function(
     c("effective", "nominal"),
     error_call = call
   )
-  ltv <- ltv %||% default_ltv(method)
   check_unit_interval(ltv, call = call)
   check_non_negative(mip_rate, call = call)
   check_non_negative(dfi_rate, call = call)

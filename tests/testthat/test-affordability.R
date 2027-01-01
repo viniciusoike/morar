@@ -41,18 +41,28 @@ test_that("zero interest reduces to straight-line repayment", {
   }
 })
 
-test_that("default LTV depends on the method", {
+test_that("every method finances 80% of the price by default", {
+  for (m in c("sac", "price", "mixed")) {
+    expect_equal(
+      first_payment(500000, i = 0.1, method = m),
+      first_payment(500000, i = 0.1, ltv = 0.8, method = m)
+    )
+    expect_equal(loan_summary(500000, i = 0.1, method = m)$loan, 400000)
+    expect_equal(
+      amortization_table(500000, i = 0.1, method = m)$balance_start[1],
+      400000
+    )
+    expect_equal(
+      max_loan(10000, i = 0.1, method = m),
+      0.8 * max_price(10000, i = 0.1, method = m)
+    )
+  }
+})
+
+test_that("default_ltv returns the Caixa limit for the method", {
   expect_equal(default_ltv("sac"), 0.8)
   expect_equal(default_ltv("price"), 0.7)
   expect_equal(default_ltv("mixed"), 0.7)
-  expect_equal(
-    first_payment(500000, i = 0.1, method = "price"),
-    first_payment(500000, i = 0.1, ltv = 0.7, method = "price")
-  )
-  expect_equal(
-    first_payment(500000, i = 0.1),
-    first_payment(500000, i = 0.1, ltv = 0.8)
-  )
 })
 
 test_that("charges add MIP on the loan, DFI on the price and a flat fee", {
@@ -97,10 +107,9 @@ test_that("max_price is zero when income does not cover the fixed fee", {
   expect_equal(max_price(50, i = 0.1, pti = 0.3, admin_fee = 25), 0)
 })
 
-test_that("cash caps the affordable price through the down payment", {
-  income_limit <- max_price(10000, i = 0.10, ltv = 0.8)
+test_that("scarce cash limits the price through the largest LTV", {
   expect_equal(max_price(10000, i = 0.10, ltv = 0.8, cash = 50000), 250000)
-  expect_equal(max_price(10000, i = 0.10, ltv = 0.8, cash = 1e6), income_limit)
+  expect_equal(max_loan(10000, i = 0.10, ltv = 0.8, cash = 50000), 200000)
   expect_equal(max_price(10000, i = 0.10, ltv = 0.8, cash = 0), 0)
   expect_equal(
     max_price(10000, i = 0.10, ltv = 1, cash = 0),
@@ -108,13 +117,54 @@ test_that("cash caps the affordable price through the down payment", {
   )
 })
 
+test_that("all the cash goes into the purchase when income is the limit", {
+  for (m in c("sac", "price", "mixed")) {
+    args <- list(
+      i = 0.11,
+      method = m,
+      mip_rate = 0.0003,
+      dfi_rate = 0.00008,
+      admin_fee = 25
+    )
+    price <- do.call(max_price, c(list(12000, cash = 110000), args))
+    loan <- do.call(max_loan, c(list(12000, cash = 110000), args))
+
+    expect_equal(price, loan + 110000)
+    expect_lt(loan / price, 0.8)
+    # The loan uses the whole payment the income allows.
+    expect_equal(
+      do.call(first_payment, c(list(price, ltv = loan / price), args)),
+      0.3 * 12000
+    )
+  }
+})
+
+test_that("more cash never lowers the price", {
+  price <- max_price(
+    12000,
+    i = 0.11,
+    cash = seq(0, 1e6, by = 10000),
+    dfi_rate = 0.0001
+  )
+  expect_true(all(diff(price) > 0))
+})
+
+test_that("a household can buy outright when income supports no loan", {
+  expect_equal(max_price(50, i = 0.1, admin_fee = 25, cash = 300000), 300000)
+  expect_equal(max_loan(50, i = 0.1, admin_fee = 25, cash = 300000), 0)
+})
+
 test_that("cash recycles with income and propagates missing values", {
   expect_equal(
-    max_price(10000, i = 0.10, ltv = 0.8, cash = c(50000, 1e6)),
-    c(250000, max_price(10000, i = 0.10, ltv = 0.8))
+    max_price(10000, i = 0.10, ltv = 0.8, cash = c(50000, 60000)),
+    c(250000, 300000)
   )
-  expect_equal(max_loan(10000, i = 0.10, ltv = 0.8, cash = 50000), 200000)
+  expect_equal(
+    max_loan(c(10000, 20000), i = 0.10, ltv = 0.8, cash = 50000),
+    c(200000, 200000)
+  )
   expect_true(is.na(max_price(10000, i = 0.10, ltv = 1, cash = NA)))
+  expect_true(is.na(max_loan(NA, i = 0.10, cash = 50000)))
   expect_error(max_price(c(5000, 10000), i = 0.10, cash = 1:3))
 })
 
@@ -168,4 +218,11 @@ test_that("loan_summary is internally consistent", {
   expect_equal(s$min_income * 0.3, s$first_payment)
   expect_equal(s$first_payment, first_payment(s$price, i = 0.1, admin_fee = 25))
   expect_equal(s$charges, c(25, 25))
+})
+
+test_that("loan_summary charges are exactly zero without insurance or fees", {
+  for (m in c("sac", "price", "mixed")) {
+    s <- loan_summary(c(3e5, 5e5, 8e5), i = 0.11, method = m)
+    expect_identical(s$charges, c(0, 0, 0))
+  }
 })

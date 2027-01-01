@@ -19,7 +19,7 @@ calc_hai <- function(
   price,
   income,
   i,
-  ltv = NULL,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
   method = c("sac", "price", "mixed"),
@@ -75,9 +75,17 @@ calc_pir <- function(price, income, annual_factor = 12) {
 
 #' Classify price-to-income ratios
 #'
-#' Uses the Demographia International Housing Affordability thresholds:
-#' up to 3 "Affordable", 3-4 "Moderately unaffordable", 4-5 "Seriously
-#' unaffordable", above 5 "Severely unaffordable".
+#' Uses the categories of the Demographia International Housing Affordability
+#' report since its 2024 edition. Ratios are rounded to one decimal first, as
+#' in the report.
+#'
+#' | Ratio | Category |
+#' |---|---|
+#' | 3.0 and under | Affordable |
+#' | 3.1 to 4.0 | Moderately unaffordable |
+#' | 4.1 to 5.0 | Seriously unaffordable |
+#' | 5.1 to 8.9 | Severely unaffordable |
+#' | 9.0 and over | Impossibly unaffordable |
 #'
 #' @param pir Numeric vector of price-to-income ratios, as returned by
 #'   [calc_pir()].
@@ -85,17 +93,18 @@ calc_pir <- function(price, income, annual_factor = 12) {
 #' @return An ordered factor.
 #' @export
 #' @examples
-#' pir_category(c(2.5, 3.5, 4.5, 8))
+#' pir_category(c(2.5, 3.5, 4.5, 8, 12))
 pir_category <- function(pir) {
   check_numeric(pir, arg = "pir", call = rlang::current_env())
   cut(
-    pir,
-    breaks = c(-Inf, 3, 4, 5, Inf),
+    round(pir, 1),
+    breaks = c(-Inf, 3, 4, 5, 8.9, Inf),
     labels = c(
       "Affordable",
       "Moderately unaffordable",
       "Seriously unaffordable",
-      "Severely unaffordable"
+      "Severely unaffordable",
+      "Impossibly unaffordable"
     ),
     right = TRUE,
     ordered_result = TRUE
