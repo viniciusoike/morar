@@ -70,8 +70,8 @@ amortization_table(
 A tibble of class `morar_schedule` with one row per month and columns
 `period`, `balance_start`, `interest`, `principal`, `payment` (interest
 plus principal), `charges` (MIP, DFI and the administrative fee),
-`total_payment` and `balance_end`. Loan parameters are stored in the
-`loan` attribute.
+`total_payment` and `balance_end`. Loan parameters and totals are stored
+in the `loan` attribute.
 
 ## Examples
 

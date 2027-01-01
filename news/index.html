@@ -48,6 +48,7 @@
 <li>Added an optional down-payment cash limit to <code><a href="../reference/max_price.html">max_price()</a></code> and <code><a href="../reference/max_loan.html">max_loan()</a></code>.</li>
 <li>Clarified that affordability estimates use a fixed-rate, first-payment model and do not determine bank approval or model balance indexation.</li>
 <li>Rejected non-finite numeric inputs and missing scalar schedule inputs with explicit errors.</li>
+<li>Fixed printing part of an <code><a href="../reference/amortization_table.html">amortization_table()</a></code> schedule, which failed when columns were dropped and showed wrong totals when rows were dropped. The loan summary now appears only above a complete, unchanged schedule.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="morar-020">morar 0.2.0<a class="anchor" aria-label="anchor" href="#morar-020"></a></h2>

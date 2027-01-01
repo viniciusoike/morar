@@ -15,6 +15,13 @@ For a complete example, see
 
 ``` r
 
+install.packages("morar")
+```
+
+To install the development version from GitHub, use pak.
+
+``` r
+
 # install.packages("pak")
 pak::pak("viniciusoike/morar")
 ```
