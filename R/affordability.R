@@ -250,10 +250,7 @@ max_loan <- function(
     dfi_rate = dfi_rate,
     admin_fee = admin_fee
   )
-  if (is.null(cash)) {
-    return(terms$price * terms$ltv)
-  }
-  return(terms$price - terms$cash)
+  return(terms$loan)
 }
 
 #' Loan summary
@@ -358,14 +355,15 @@ loan_terms <- function(
 }
 
 # First monthly payment per R$ 1 of debt, excluding insurance and fees.
+# `-expm1(-n * log1p(r))` is `1 - (1 + r)^-n`, accurate for rates near zero.
 payment_factor <- function(rate_m, n, method) {
   sac <- 1 / n + rate_m
-  price <- ifelse(rate_m == 0, 1 / n, rate_m / (1 - (1 + rate_m)^(-n)))
+  price <- ifelse(rate_m == 0, 1 / n, rate_m / -expm1(-n * log1p(rate_m)))
   return(switch(method, sac = sac, price = price, mixed = (sac + price) / 2))
 }
 
-# Adds the highest affordable `price` to the loan terms, for max_price() and
-# max_loan(). The shared loan arguments go through `...`.
+# Adds the highest affordable `price` and its `loan` to the loan terms, for
+# max_price() and max_loan(). The shared loan arguments go through `...`.
 max_price_terms <- function(
   income,
   cash,
@@ -388,20 +386,21 @@ max_price_terms <- function(
   budget <- terms$income * terms$pti - terms$admin_fee
   if (is.null(cash)) {
     terms$price <- pmax(budget / terms$coef, 0)
+    terms$loan <- terms$price * terms$ltv
     return(terms)
   }
 
-  # The loan is `price - cash`, so the first payment is
-  # `(price - cash) * loan_cost + price * dfi_rate + admin_fee`.
-  income_limit <- (budget + terms$cash * terms$loan_cost) /
+  # The price is `cash + loan`, so the first payment is
+  # `loan * (loan_cost + dfi_rate) + cash * dfi_rate + admin_fee`. The loan is
+  # zero when income supports none: the household buys with cash alone.
+  income_limit <- (budget - terms$cash * terms$dfi_rate) /
     (terms$loan_cost + terms$dfi_rate)
-  # An outright purchase has no loan, so no insurance or fee applies.
-  income_limit <- pmax(income_limit, terms$cash)
   ltv_limit <- ifelse(
-    terms$ltv == 1 & !is.na(terms$cash),
+    terms$ltv == 1,
     Inf,
-    terms$cash / (1 - terms$ltv)
+    terms$cash * terms$ltv / (1 - terms$ltv)
   )
-  terms$price <- pmin(income_limit, ltv_limit)
+  terms$loan <- pmin(pmax(income_limit, 0), ltv_limit)
+  terms$price <- terms$cash + terms$loan
   return(terms)
 }

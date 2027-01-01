@@ -25,6 +25,8 @@
   classified.
 * Fixed `amortization_table()` schedules that did not repay the loan at annual
   rates of 100% or more.
+* Fixed Price and mixed results at rates very close to zero.
+* Rejected matrices as numeric arguments.
 * Fixed `loan_summary()` showing tiny nonzero `charges` for loans without
   insurance or fees.
 * Clarified that affordability estimates use a fixed-rate, first-payment

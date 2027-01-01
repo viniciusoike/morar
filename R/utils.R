@@ -131,6 +131,14 @@ check_numeric <- function(x, arg, call) {
       call = call
     )
   }
+  # Recycling a matrix would repeat its rows. One-dimensional arrays, such as
+  # the output of tapply(), are fine.
+  if (length(dim(x)) > 1) {
+    cli::cli_abort(
+      "{.arg {arg}} must be a vector, not {.obj_type_friendly {x}}.",
+      call = call
+    )
+  }
   invisible(x)
 }
 

@@ -83,9 +83,10 @@ amortization_table <- function(
     principal_price <- principal_sac
     balance_price <- balance_sac
   } else {
-    discount <- (1 + r)^-(n - t + 1)
-    principal_price <- d0 * r * discount / (1 - discount[1])
-    balance_price <- d0 * (1 - discount) / (1 - discount[1])
+    remaining <- n - t + 1
+    annuity <- -expm1(-remaining * log1p(r)) # 1 - (1 + r)^-remaining
+    principal_price <- d0 * r * (1 + r)^-remaining / annuity[1]
+    balance_price <- d0 * annuity / annuity[1]
   }
 
   # Mixed: the average of the two.

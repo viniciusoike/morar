@@ -62,6 +62,8 @@ vector_calls <- Filter(\(x) x$fn != "amortization_table", numeric_calls)
 numeric_args <- function(fn) intersect(names(formals(fn)), names(values))
 
 # The error names `fn`, every argument in `args_named`, and nothing internal.
+# Some of the wording comes from rlang, vctrs and cli, so the tests that use
+# this skip on CRAN, where a change in those packages would look like a bug here.
 expect_user_error <- function(fn, args, args_named, pattern = "") {
   label <- rlang::expr_deparse(rlang::call2(fn, !!!args), width = Inf)
   cnd <- rlang::catch_cnd(do.call(fn, args), "error")
@@ -110,6 +112,7 @@ test_that("optional arguments come after the dots, in a fixed order", {
 })
 
 test_that("unnamed and misspelled optional arguments are errors", {
+  skip_on_cran()
   for (fn in loan_functions) {
     for (extra in list(list(0.7), list(ltvv = 0.7))) {
       args <- c(minimal_args(fn), extra)
@@ -127,6 +130,7 @@ test_that("method and rate_type default to a single string", {
 })
 
 test_that("method and rate_type accept only a single string", {
+  skip_on_cran()
   not_a_string <- list(
     # All the choices, in any order, must not stand for the first one.
     method = list(
@@ -165,6 +169,7 @@ test_that("method and rate_type accept only a single string", {
 })
 
 test_that("invalid numbers, wrong types and NULL name the function and argument", {
+  skip_on_cran()
   for (x in numeric_calls) {
     for (arg in numeric_args(x$fn)) {
       # A ratio can be any number, and a NULL `cash` is the default.
@@ -183,6 +188,7 @@ test_that("invalid numbers, wrong types and NULL name the function and argument"
 })
 
 test_that("sizes that cannot be recycled name the function and both arguments", {
+  skip_on_cran()
   for (x in Filter(\(x) length(numeric_args(x$fn)) > 1, vector_calls)) {
     for (pair in combn(numeric_args(x$fn), 2, simplify = FALSE)) {
       args <- x$args
@@ -194,6 +200,7 @@ test_that("sizes that cannot be recycled name the function and both arguments", 
 })
 
 test_that("amortization_table names the argument that is not a scalar", {
+  skip_on_cran()
   for (arg in numeric_args("amortization_table")) {
     args <- minimal_args("amortization_table")
     args[[arg]] <- values[[arg]]

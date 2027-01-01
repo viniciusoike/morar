@@ -117,6 +117,21 @@ test_that("scarce cash limits the price through the largest LTV", {
   )
 })
 
+test_that("rates close to zero give the same result as zero", {
+  for (m in c("sac", "price", "mixed")) {
+    for (i in c(1e-15, 1e-13, 1e-10)) {
+      args <- list(i = i, method = m, rate_type = "nominal")
+      expect_equal(
+        do.call(max_price, c(10000, args, cash = 10000)),
+        max_price(10000, i = 0, method = m, cash = 10000)
+      )
+      s <- do.call(amortization_table, c(500000, args))
+      expect_equal(sum(s$principal), 400000)
+      expect_equal(s$balance_start - s$principal, s$balance_end)
+    }
+  }
+})
+
 test_that("all the cash goes into the purchase when income is the limit", {
   for (m in c("sac", "price", "mixed")) {
     args <- list(
@@ -152,6 +167,8 @@ test_that("more cash never lowers the price", {
 test_that("a household can buy outright when income supports no loan", {
   expect_equal(max_price(50, i = 0.1, admin_fee = 25, cash = 300000), 300000)
   expect_equal(max_loan(50, i = 0.1, admin_fee = 25, cash = 300000), 0)
+  # The fee takes the whole payment, so the loan is exactly zero.
+  expect_identical(max_loan(1000, i = 0, admin_fee = 300, cash = 51000), 0)
 })
 
 test_that("cash recycles with income and propagates missing values", {
@@ -241,4 +258,16 @@ test_that("loan_summary charges are exactly zero without insurance or fees", {
     s <- loan_summary(c(3e5, 5e5, 8e5), i = 0.11, method = m)
     expect_identical(s$charges, c(0, 0, 0))
   }
+})
+
+test_that("matrices are rejected, one-dimensional arrays are accepted", {
+  incomes <- matrix(c(10000, 12000), nrow = 1)
+  expect_error(max_loan(incomes, i = 0.1, ltv = c(0.7, 0.8)), "income")
+  expect_error(loan_summary(5e5, i = matrix(0.1)), "`i` must be a vector")
+
+  medians <- tapply(c(5e5, 3e5, 4e5), c("a", "b", "b"), median)
+  expect_equal(
+    as.numeric(min_income(medians, i = 0.1)),
+    min_income(c(5e5, 3.5e5), i = 0.1)
+  )
 })
