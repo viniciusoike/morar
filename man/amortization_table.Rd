@@ -46,8 +46,8 @@ the property price. Default \code{0}.}
 A tibble of class \code{morar_schedule} with one row per month and
 columns \code{period}, \code{balance_start}, \code{interest}, \code{principal}, \code{payment}
 (interest plus principal), \code{charges} (MIP, DFI and the administrative
-fee), \code{total_payment} and \code{balance_end}. Loan parameters are stored in
-the \code{loan} attribute.
+fee), \code{total_payment} and \code{balance_end}. Loan parameters and totals are
+stored in the \code{loan} attribute.
 }
 \description{
 Month-by-month schedule for a single loan under SAC, Price or mixed
