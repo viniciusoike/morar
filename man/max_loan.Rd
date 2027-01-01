@@ -7,11 +7,12 @@
 max_loan(
   income,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0,
@@ -24,8 +25,12 @@ max_loan(
 \item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.}
 
-\item{ltv}{Loan-to-value ratio, in (0, 1]. \code{NULL} (default) uses
-\code{\link[=default_ltv]{default_ltv()}} for the chosen \code{method}.}
+\item{...}{Must be empty. The arguments after \code{...} must be named.}
+
+\item{ltv}{Loan-to-value ratio, in (0, 1]. The share of the price that the
+loan finances, or the largest share allowed when \code{cash} is given. Default
+\code{0.8} for every \code{method}. Lenders may set a lower limit for some methods;
+see \code{\link[=caixa_ltv]{caixa_ltv()}}.}
 
 \item{n}{Loan term in months. Default \code{360} (30 years).}
 
@@ -47,16 +52,16 @@ the property price. Default \code{0}.}
 
 \item{admin_fee}{Monthly administrative fee in reais. Default \code{0}.}
 
-\item{cash}{Cash available for the down payment, in reais. \code{NULL} (default)
-applies no cash constraint. Vectorized; may be zero.}
+\item{cash}{Cash available for the purchase, in reais. \code{NULL} (default)
+assumes the household has the down payment that \code{ltv} requires.
+Vectorized; may be zero.}
 }
 \value{
 Numeric vector of maximum loan amounts.
 }
 \description{
-The largest debt (financed amount) whose first payment fits within \code{pti}
-of income and, when \code{cash} is supplied, whose down payment is affordable.
-Equal to \code{max_price() * ltv}.
+The loan behind \code{\link[=max_price]{max_price()}}: \code{ltv} times the price without \code{cash}, or the
+price minus \code{cash} when it is given.
 }
 \examples{
 max_loan(10000, i = 0.10)

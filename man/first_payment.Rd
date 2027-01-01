@@ -7,10 +7,11 @@
 first_payment(
   price,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0
@@ -22,8 +23,11 @@ first_payment(
 \item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.}
 
-\item{ltv}{Loan-to-value ratio, in (0, 1]. \code{NULL} (default) uses
-\code{\link[=default_ltv]{default_ltv()}} for the chosen \code{method}.}
+\item{...}{Must be empty. The arguments after \code{...} must be named.}
+
+\item{ltv}{Loan-to-value ratio: the share of the price that the loan
+finances, in (0, 1]. Default \code{0.8} for every \code{method}. Lenders may set a
+lower limit for some methods; see \code{\link[=caixa_ltv]{caixa_ltv()}}.}
 
 \item{n}{Loan term in months. Default \code{360} (30 years).}
 

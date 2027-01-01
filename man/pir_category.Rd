@@ -14,10 +14,20 @@ pir_category(pir)
 An ordered factor.
 }
 \description{
-Uses the Demographia International Housing Affordability thresholds:
-up to 3 "Affordable", 3-4 "Moderately unaffordable", 4-5 "Seriously
-unaffordable", above 5 "Severely unaffordable".
+Uses the categories of the Demographia International Housing Affordability
+report since its 2024 edition. Ratios are rounded to one decimal first, as
+in the report.
+}
+\details{
+\tabular{ll}{
+   Ratio \tab Category \cr
+   3.0 and under \tab Affordable \cr
+   3.1 to 4.0 \tab Moderately unaffordable \cr
+   4.1 to 5.0 \tab Seriously unaffordable \cr
+   5.1 to 8.9 \tab Severely unaffordable \cr
+   9.0 and over \tab Impossibly unaffordable \cr
+}
 }
 \examples{
-pir_category(c(2.5, 3.5, 4.5, 8))
+pir_category(c(2.5, 3.5, 4.5, 8, 12))
 }

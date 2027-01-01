@@ -2,16 +2,17 @@
 % Please edit documentation in R/affordability.R
 \name{max_price}
 \alias{max_price}
-\title{Maximum financeable property price for a given income}
+\title{Maximum property price for a given income}
 \usage{
 max_price(
   income,
   i,
-  ltv = NULL,
+  ...,
+  ltv = 0.8,
   n = 360,
   pti = 0.3,
-  method = c("sac", "price", "mixed"),
-  rate_type = c("effective", "nominal"),
+  method = "sac",
+  rate_type = "effective",
   mip_rate = 0,
   dfi_rate = 0,
   admin_fee = 0,
@@ -24,8 +25,12 @@ max_price(
 \item{i}{Annual interest rate in decimal form (e.g. \code{0.10}). These
 fixed-rate calculations do not adjust the balance for TR or IPCA.}
 
-\item{ltv}{Loan-to-value ratio, in (0, 1]. \code{NULL} (default) uses
-\code{\link[=default_ltv]{default_ltv()}} for the chosen \code{method}.}
+\item{...}{Must be empty. The arguments after \code{...} must be named.}
+
+\item{ltv}{Loan-to-value ratio, in (0, 1]. The share of the price that the
+loan finances, or the largest share allowed when \code{cash} is given. Default
+\code{0.8} for every \code{method}. Lenders may set a lower limit for some methods;
+see \code{\link[=caixa_ltv]{caixa_ltv()}}.}
 
 \item{n}{Loan term in months. Default \code{360} (30 years).}
 
@@ -47,22 +52,34 @@ the property price. Default \code{0}.}
 
 \item{admin_fee}{Monthly administrative fee in reais. Default \code{0}.}
 
-\item{cash}{Cash available for the down payment, in reais. \code{NULL} (default)
-applies no cash constraint. Vectorized; may be zero.}
+\item{cash}{Cash available for the purchase, in reais. \code{NULL} (default)
+assumes the household has the down payment that \code{ltv} requires.
+Vectorized; may be zero.}
 }
 \value{
 Numeric vector of maximum property prices.
 }
 \description{
-Inverts \code{\link[=min_income]{min_income()}}: the highest property price whose first payment
-fits within \code{pti} of the given monthly income. When \code{cash} is supplied,
-the price must also fit the available down payment. The lower limit binds.
-The loan-to-value ratio stays fixed; unused cash does not reduce the loan.
-Purchase taxes, registration and other upfront costs are not included.
-Returns \code{0} when the income does not cover the administrative fee.
+The highest property price whose first payment fits within \code{pti} of the
+given monthly income.
+}
+\details{
+Without \code{cash}, the loan finances exactly \code{ltv} of the price and the
+household is assumed to have the down payment. This inverts \code{\link[=min_income]{min_income()}}.
+The result is \code{0} when the income does not cover the administrative fee.
+
+With \code{cash}, the household puts all of it into the purchase and borrows the
+rest, up to \code{ltv} of the price. Cash can therefore raise the price above the
+result without \code{cash}, or lower it when the down payment is too small. The
+price is never below \code{cash}, because the household can buy without a loan.
+Purchase taxes, registration and other upfront costs are not included, so
+subtract them from \code{cash} first.
 }
 \examples{
 max_price(10000, i = 0.10)
+
+# Put savings of R$ 90,000 into the purchase
+max_price(10000, i = 0.10, cash = 90000)
 
 # Over an income distribution
 max_price(c(3000, 6000, 12000), i = c(0.05, 0.07, 0.10))

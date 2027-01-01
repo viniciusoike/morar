@@ -44,12 +44,11 @@ reference:
       - max_loan
       - first_payment
       - loan_summary
-      - default_ltv
+      - caixa_ltv
 
   - title: Amortization
     contents:
       - amortization_table
-      - payment_factor
       - annual_to_monthly
 
   - title: Indices

@@ -4,7 +4,7 @@
 \alias{annual_to_monthly}
 \title{Convert an annual interest rate to a monthly rate}
 \usage{
-annual_to_monthly(i, rate_type = c("effective", "nominal"))
+annual_to_monthly(i, rate_type = "effective")
 }
 \arguments{
 \item{i}{Annual interest rate as a decimal (e.g. \code{0.10} for 10\% a.a.).

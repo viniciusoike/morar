@@ -40,16 +40,21 @@ rate <- 0.11
 needed <- min_income(price, i = rate)
 rate_m <- annual_to_monthly(rate)
 limit_sac <- max_price(income, i = rate, cash = savings)
-limit_price <- max_price(income, i = rate, cash = savings, method = "price")
-loan_sac <- max_loan(income, i = rate)
+limit_caixa <- max_price(
+  income,
+  i = rate,
+  cash = savings,
+  ltv = caixa_ltv("price"),
+  method = "price"
+)
 ```
 
-It cannot on these terms. If the bank finances 80% of the price, the apartment
-requires a monthly income of about R$ `r num(needed)`, and this household can
-afford a price of about R$ `r num(limit_sac)`. Putting all its savings into the
-down payment raises that price to about R$ `r num(loan_sac + savings)`. The sections
-below derive these numbers and show how they change with the type of mortgage and
-the interest rate.
+It cannot under SAC, a common type of mortgage in Brazil. If the bank
+finances 80% of the price, the apartment requires a monthly income of about
+R$ `r num(needed)`. With all its savings in the purchase, this household can
+afford a price of about R$ `r num(limit_sac)`. The sections below derive these
+numbers and show how they change with the type of mortgage and the interest
+rate.
 
 All prices, incomes, savings, rates and fees in this vignette are illustrative.
 They are not market data or quotes from a lender.
@@ -132,10 +137,10 @@ The main alternative to SAC is the Price system, the standard annuity loan. Its
 monthly payment stays constant. Early payments are mostly interest, and the share
 of principal grows over time.
 
-The two systems have different default LTVs in morar: `default_ltv()` returns 80%
-for SAC and 70% for Price. These values follow the convention of Caixa, a
-state-owned bank, for loans funded by savings deposits (SBPE), as checked in
-September 2026. To compare the systems themselves, give both the same LTV.
+To compare the two systems, give both the same LTV. This example uses 70%, the
+limit that `caixa_ltv()` records for Price. It follows the convention of
+Caixa, a state-owned bank, for loans funded by savings deposits (SBPE), as
+checked in September 2026. The limit for SAC is 80%.
 
 ```{r}
 #| label: schedules
@@ -222,53 +227,64 @@ and so owe more for longer.
 
 ## The price an income can support
 
-`max_price()` answers the inverse question. Its `cash` argument caps the price at
-what the down payment allows, and the lower of the income and cash limits
-applies.
+`max_price()` answers the inverse question.
 
 ```{r}
 #| label: max-price
-# Income limit alone
 max_price(income, i = rate)
+```
 
-# Income and cash limits together
+This result assumes that the loan finances exactly 80% of the price and that the
+household has the other 20%. The household in this example has more than that. To
+use its savings, pass them as `cash`.
+
+```{r}
+#| label: max-price-cash
 max_price(income, i = rate, cash = savings)
 ```
 
-The two results are equal, so income is what limits this household under SAC. Its
-savings would cover a 20% down payment on a property of up to
-R$ `r num(savings / 0.2)`.
-
-Price reverses the situation.
-
-```{r}
-#| label: max-price-price
-max_price(income, i = rate, method = "price")
-max_price(income, i = rate, method = "price", cash = savings)
-```
-
-The lower first payment raises the income limit above R$ 500,000, but a 70% LTV
-requires a 30% down payment. The savings support a price of only
-R$ `r num(limit_price)`, which is less than under SAC.
-
-`max_price()` keeps the LTV fixed, so it does not put leftover savings toward a
-larger down payment. In the SAC example the household spends
-R$ `r num(0.2 * limit_sac)` of its R$ 110,000. To use all of it, add the savings to
-the largest loan that the income supports.
+The loan is the largest one the income supports, and all the savings go on top of
+it. `max_loan()` returns that loan, which gives the LTV.
 
 ```{r}
 #| label: all-savings
-largest_loan <- max_loan(income, i = rate)
-largest_loan + savings
-
-# Implied LTV
+largest_loan <- max_loan(income, i = rate, cash = savings)
+largest_loan
 largest_loan / (largest_loan + savings)
 ```
 
-The affordable price rises to about R$ `r num(loan_sac + savings)`, still short of
-R$ 500,000. This shortcut is valid under two conditions. The implied LTV must not
-exceed the lender's limit, and here it is below 80%. `dfi_rate` must also be zero,
-because DFI depends on the price and not on the loan.
+The LTV is below 80%, so income is what limits this household. With `cash`, the
+`ltv` argument is the largest share of the price that the bank finances. It takes
+over when savings are small. With R$ 50,000, the household can only afford a price
+of which R$ 50,000 is 20%.
+
+```{r}
+#| label: max-price-little-cash
+max_price(income, i = rate, cash = 50000)
+```
+
+Price has a lower first payment, so the same income supports a larger loan.
+
+```{r}
+#| label: max-price-price
+max_price(income, i = rate, cash = savings, method = "price")
+```
+
+On these terms the household could buy the apartment, but the bank would have to
+finance 78% of it. Under the 70% limit for Price, savings limit this household.
+
+```{r}
+#| label: max-price-caixa
+max_price(
+  income,
+  i = rate,
+  cash = savings,
+  ltv = caixa_ltv("price"),
+  method = "price"
+)
+```
+
+The price falls to R$ `r num(limit_caixa)`, which is less than under SAC.
 
 ## The effect of the interest rate
 
@@ -290,8 +306,8 @@ knitr::kable(
   digits = c(0, 0, 0, 1),
   col.names = c(
     "Rate (% a year)",
-    "Income needed (R$)",
-    "Highest price (R$)",
+    "Income needed (R\\$)",
+    "Highest price (R\\$)",
     "HAI"
   ),
   format.args = list(big.mark = ",")
@@ -316,11 +332,11 @@ savings close the gap.
 
 ```{r}
 #| label: eight-percent
-loan_at_8 <- max_loan(income, i = 0.08)
-loan_at_8 + savings
+price_at_8 <- max_price(income, i = 0.08, cash = savings)
+price_at_8
 
-# Implied LTV
-loan_at_8 / (loan_at_8 + savings)
+# LTV
+(price_at_8 - savings) / price_at_8
 ```
 
 At 8%, a down payment of R$ 110,000 brings the LTV to 78%, and the household meets
@@ -351,12 +367,10 @@ pir
 pir_category(pir)
 ```
 
-The apartment costs about `r num(pir, 1)` years of income. The category uses cutoffs
-of 3, 4 and 5 from the Demographia International Housing Affordability report. The
-report applies them to the median price and median income of a whole market, so read
-the label for a single household as a rough reference. Its 2024 edition also
-separates ratios of 9 or more, which `pir_category()` includes in "Severely
-unaffordable".
+The apartment costs about `r num(pir, 1)` years of income. The categories come from
+the Demographia International Housing Affordability report. The report applies them
+to the median price and median income of a whole market, so read the label for a
+single household as a rough reference.
 
 Both indices accept vectors, so they also work with median prices and incomes by
 city or by year.
@@ -374,9 +388,9 @@ morar gives an estimate of affordability under simple assumptions.
   IPCA, the consumer price index. At the same contract rate, a positive index
   makes later payments higher than the ones shown here.
 - It counts only the down payment as an upfront cost. Transfer tax, registration
-  and other purchase costs need separate savings.
-- Its default LTVs are a dated convention. Pass `ltv`, `pti` and `n` to match the
-  terms of a specific lender.
+  and other purchase costs need separate savings, so subtract them from `cash`.
+- Its defaults are not the terms of a specific lender. Pass `ltv`, `pti` and `n` to
+  match them.
 
 See `?min_income` and `?max_price` for all arguments, and `loan_summary()` for a
 table with every component of one or more loans.
